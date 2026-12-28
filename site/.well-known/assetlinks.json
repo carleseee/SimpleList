@@ -1,0 +1,1 @@
+[{"relation": ["delegate_permission/common.handle_all_urls"],"target": {"namespace": "android_app","package_name": "com.carlese.simplelist.app","sha256_cert_fingerprints": ["BFC603EED7E240828386D1813E43F13C132E182CD76D1A0EF0BF0315A59036B1"]}}]

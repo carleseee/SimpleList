@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Simple List — Your lists, your rules</title>
+  <meta name="description" content="Simple List is a clean, open-source Android app for lists, to-dos and notes — private or shared with the people you choose, encrypted on your device.">
+  <meta name="theme-color" content="#5B5BD6">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Simple List — Your lists, your rules">
+  <meta property="og:description" content="Lists, to-dos and notes — private or shared. No ads, no tracking, encrypted on your device.">
+  <meta property="og:image" content="og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <style>
+    :root {
+      --brand: #5B5BD6;
+      --brand-deep: #4338CA;
+      --brand-light: #A5B4FC;
+      --sky: #EEF2FF;
+      --sky-strong: #C7D2FE;
+      --navy: #0B1220;
+      --navy-soft: #141B31;
+      --ink: #0F172A;
+      --muted: #475569;
+      --line: #E2E8F0;
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --green: #22C55E;
+      --radius: 22px;
+      --shadow: 0 18px 50px rgba(15, 23, 42, .07);
+      --shadow-strong: 0 28px 70px rgba(67, 56, 202, .18);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; background: var(--bg); color: var(--ink);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      line-height: 1.6; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+    }
+    img { max-width: 100%; display: block; }
+    a { color: var(--brand); }
+    ::selection { background: var(--sky-strong); color: var(--ink); }
+    :focus-visible { outline: 3px solid rgba(91, 91, 214, .45); outline-offset: 3px; }
+    .wrap { width: min(1160px, calc(100% - 40px)); margin: 0 auto; }
+    .skip { position: absolute; left: 12px; top: -60px; z-index: 100; background: var(--navy); color: #fff; padding: 10px 16px; border-radius: 10px; text-decoration: none; font-weight: 700; }
+    .skip:focus { top: 12px; }
+    .nav { position: sticky; top: 0; z-index: 50; background: rgba(248, 250, 252, .86); border-bottom: 1px solid rgba(226, 232, 240, .8); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+    .nav-inner { display: flex; align-items: center; gap: 26px; min-height: 74px; }
+    .brand { display: inline-flex; align-items: center; gap: 11px; color: var(--ink); text-decoration: none; font-weight: 800; letter-spacing: -.02em; font-size: 18px; white-space: nowrap; }
+    .brand-mark { width: 38px; height: 38px; border-radius: 11px; flex: 0 0 auto; box-shadow: 0 6px 14px rgba(67, 56, 202, .22); }
+    .nav-links { display: flex; align-items: center; gap: 24px; margin-left: 18px; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 600; }
+    .nav-links a:hover, .nav-links a.active { color: var(--ink); }
+    .nav-actions { display: flex; align-items: center; gap: 12px; margin-left: auto; }
+    .nav-github { color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 650; }
+    .nav-github:hover { color: var(--ink); }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 13px 21px; border-radius: 999px; border: 1px solid transparent; text-decoration: none; font-size: 14px; font-weight: 700; line-height: 1; transition: transform .18s ease, box-shadow .18s ease, background .18s ease, border-color .18s ease; white-space: nowrap; }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary { background: var(--brand); color: #fff; box-shadow: 0 10px 24px rgba(67, 56, 202, .24); }
+    .btn-primary:hover { background: var(--brand-deep); box-shadow: 0 14px 30px rgba(67, 56, 202, .3); }
+    .btn-ghost { background: #fff; color: var(--ink); border-color: var(--line); }
+    .btn-ghost:hover { border-color: #CBD5E1; box-shadow: 0 8px 20px rgba(15, 23, 42, .06); }
+    .btn-sm { padding: 10px 16px; font-size: 13px; }
+    .btn-light { background: #fff; color: var(--brand-deep); }
+    .btn-outline-light { background: transparent; color: #fff; border-color: rgba(255, 255, 255, .38); }
+    .btn-outline-light:hover { border-color: rgba(255, 255, 255, .75); background: rgba(255, 255, 255, .08); }
+    .text-link { display: inline-flex; align-items: center; gap: 6px; color: var(--brand); font-weight: 700; text-decoration: none; font-size: 14px; }
+    .text-link:hover { text-decoration: underline; }
+
+    .hero { position: relative; overflow: hidden; padding: 84px 0 62px; }
+    .hero::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 60% 55% at 78% 22%, rgba(165, 180, 252, .24), transparent 70%), radial-gradient(ellipse 55% 50% at 12% 10%, rgba(91, 91, 214, .1), transparent 70%); }
+    .hero::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .55; background-image: linear-gradient(rgba(148, 163, 184, .1) 1px, transparent 1px), linear-gradient(90deg, rgba(148, 163, 184, .1) 1px, transparent 1px); background-size: 44px 44px; mask-image: linear-gradient(to bottom, rgba(0,0,0,.8), transparent 75%); -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,.8), transparent 75%); }
+    .hero-grid { position: relative; z-index: 1; display: grid; grid-template-columns: 1.02fr .98fr; gap: 54px; align-items: center; }
+    .eyebrow { margin: 0 0 12px; font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--brand); }
+    h1 { margin: 0; font-size: clamp(46px, 6.5vw, 76px); line-height: .98; letter-spacing: -.05em; font-weight: 800; }
+    h1 span { color: var(--brand); }
+    .lead { margin: 22px 0 8px; font-size: clamp(19px, 2.4vw, 23px); font-weight: 650; color: var(--ink); }
+    .sub { margin: 0; max-width: 560px; color: var(--muted); font-size: 16px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+    .trust { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 24px; color: var(--muted); font-size: 13px; font-weight: 600; }
+    .trust span { display: inline-flex; align-items: center; gap: 7px; }
+    .trust span::before { content: "✓"; width: 16px; height: 16px; border-radius: 50%; display: inline-grid; place-items: center; background: rgba(34, 197, 94, .12); box-shadow: inset 0 0 0 1px rgba(34, 197, 94, .35); color: #15803D; font-size: 10px; font-weight: 900; line-height: 1; }
+
+    .hero-visual { position: relative; min-height: 600px; display: flex; align-items: center; justify-content: center; }
+    .glow { position: absolute; width: 480px; height: 480px; border-radius: 50%; background: radial-gradient(circle, rgba(165, 180, 252, .34), transparent 65%); filter: blur(10px); pointer-events: none; }
+    .app-card { position: relative; z-index: 2; width: min(320px, 100%); background: #fff; border: 1px solid var(--line); border-radius: 30px; padding: 22px; box-shadow: var(--shadow-strong); transform: rotate(-2deg); }
+    .app-card img { width: 64px; height: 64px; border-radius: 18px; margin-bottom: 14px; }
+    .app-card h3 { margin: 0; font-size: 20px; letter-spacing: -.02em; }
+    .app-sub { margin: 2px 0 16px; color: var(--muted); font-size: 13px; }
+    .app-row { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 13px; }
+    .app-row:first-of-type { border-top: 0; }
+    .app-row span:last-child { color: var(--muted); }
+    .app-row .check { color: var(--brand); font-weight: 800; }
+    .app-card.small { width: min(280px, 100%); transform: none; }
+    .app-card.dark-card { background: #141B31; border-color: #263050; color: #fff; }
+    .app-card.dark-card .app-sub, .app-card.dark-card .app-row span:last-child { color: #94A3B8; }
+    .app-card.dark-card .app-row { border-color: #263050; }
+    .float { position: absolute; z-index: 3; display: inline-flex; align-items: center; gap: 8px; background: rgba(255, 255, 255, .94); border: 1px solid var(--line); box-shadow: 0 14px 34px rgba(15, 23, 42, .12); border-radius: 999px; padding: 10px 14px; font-size: 12px; font-weight: 700; color: var(--ink); backdrop-filter: blur(10px); }
+    .float svg { width: 16px; height: 16px; color: var(--brand); }
+    .float-a { top: 52px; left: -2px; }
+    .float-b { bottom: 74px; left: -18px; }
+    .float-c { top: 150px; right: -8px; }
+    .float .live { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 4px rgba(34, 197, 94, .14); }
+
+    .protocol-bar { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: rgba(255, 255, 255, .62); }
+    .protocol-inner { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 16px 0; }
+    .protocol-inner > span { color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+    .protocols { display: flex; flex-wrap: wrap; gap: 8px; }
+    .protocols span { border: 1px solid var(--line); background: #fff; color: var(--muted); border-radius: 999px; padding: 6px 11px; font-size: 12px; font-weight: 700; }
+
+    .section { padding: 96px 0; }
+    .section-soft { background: #F1F5F9; }
+    .section-head { max-width: 720px; margin-bottom: 42px; }
+    .section-head h2, .split-copy h2, .dark-copy h2, .cta h2 { margin: 0; font-size: clamp(34px, 4.6vw, 48px); line-height: 1.05; letter-spacing: -.04em; font-weight: 800; }
+    .section-head p, .split-copy > p, .dark-copy > p { margin: 14px 0 0; color: var(--muted); font-size: 16px; }
+    .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .feature { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+    .feature:hover { transform: translateY(-3px); box-shadow: var(--shadow); border-color: #CBD5E1; }
+    .feature .icon { display: inline-flex; align-items: center; justify-content: center; width: 46px; height: 46px; border-radius: 14px; background: var(--sky); color: var(--brand-deep); margin-bottom: 18px; }
+    .feature .icon svg { width: 24px; height: 24px; }
+    .feature h3 { margin: 0 0 7px; font-size: 17px; letter-spacing: -.02em; }
+    .feature p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.65; }
+
+    .split { display: grid; grid-template-columns: 1fr .82fr; gap: 64px; align-items: center; }
+    .split-media { display: flex; justify-content: center; }
+    .checklist { list-style: none; margin: 22px 0 0; padding: 0; display: grid; gap: 11px; }
+    .checklist li { position: relative; padding-left: 32px; color: var(--muted); font-size: 14.5px; }
+    .checklist li::before { content: "✓"; position: absolute; left: 0; top: 2px; width: 21px; height: 21px; border-radius: 50%; background: var(--sky); color: var(--brand-deep); font-size: 12px; font-weight: 900; display: grid; place-items: center; }
+    .split-copy .text-link { margin-top: 24px; }
+
+    .dark { position: relative; overflow: hidden; background: var(--navy); color: #fff; padding: 96px 0; }
+    .dark::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 60% 60% at 84% 20%, rgba(91, 91, 214, .28), transparent 70%); }
+    .dark-grid { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr .8fr; gap: 64px; align-items: center; }
+    .dark .eyebrow { color: var(--brand-light); }
+    .dark h2 { color: #fff; }
+    .dark-copy > p { color: #CBD5E1; }
+    .security-items { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 26px 0 0; }
+    .security-item { background: rgba(255, 255, 255, .045); border: 1px solid rgba(148, 163, 184, .18); border-radius: 16px; padding: 17px; }
+    .security-item h3 { margin: 0 0 5px; font-size: 14px; color: #fff; }
+    .security-item p { margin: 0; font-size: 12.5px; color: #94A3B8; line-height: 1.55; }
+    .dark-copy .btn { margin-top: 24px; }
+    .dark-media { display: flex; justify-content: center; }
+
+    .gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; align-items: start; }
+    .shot { text-align: center; display: flex; flex-direction: column; align-items: center; }
+    .shot .app-card { transform: none; text-align: left; width: min(100%, 330px); }
+.shot .shot-img { width: min(100%, 300px); height: auto; display: block; border-radius: 28px; border: 1px solid var(--line); box-shadow: var(--shadow-strong); background: #fff; }
+    .shot figcaption { margin-top: 18px; display: grid; gap: 3px; }
+    .shot strong { font-size: 14px; }
+    .shot span { color: var(--muted); font-size: 13px; }
+
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .step { background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 24px; }
+    .step-num { width: 34px; height: 34px; border-radius: 11px; background: var(--sky); color: var(--brand-deep); display: grid; place-items: center; font-weight: 800; font-size: 14px; margin-bottom: 18px; }
+    .step h3 { margin: 0 0 7px; font-size: 16px; }
+    .step p { margin: 0; color: var(--muted); font-size: 14px; }
+
+    .cta { background: linear-gradient(120deg, #3730A3 0%, #5B5BD6 48%, #818CF8 100%); color: #fff; padding: 70px 0; position: relative; overflow: hidden; }
+    .cta::after { content: ""; position: absolute; right: -80px; top: -120px; width: 420px; height: 420px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .16); box-shadow: 0 0 0 60px rgba(255, 255, 255, .04), 0 0 0 120px rgba(255, 255, 255, .03); }
+    .cta-inner { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 32px; }
+    .cta h2 { max-width: 640px; color: #fff; }
+    .cta p { margin: 12px 0 0; color: #E0E7FF; font-size: 15px; }
+    .cta-actions { display: flex; flex-wrap: wrap; gap: 10px; flex: 0 0 auto; }
+
+    .footer { background: var(--navy); color: #94A3B8; padding: 56px 0 22px; }
+    .footer-grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 32px; }
+    .footer .brand { color: #fff; }
+    .footer .brand-mark { box-shadow: none; }
+    .footer-tagline { margin: 14px 0 0; max-width: 270px; font-size: 13px; color: #94A3B8; }
+    .footer h4 { margin: 0 0 12px; color: #E2E8F0; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; }
+    .footer-links { display: grid; gap: 8px; }
+    .footer-links a { color: #94A3B8; text-decoration: none; font-size: 13px; }
+    .footer-links a:hover { color: #fff; }
+    .footer-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 20px; margin-top: 42px; padding-top: 18px; border-top: 1px solid rgba(148, 163, 184, .16); font-size: 12px; color: #64748B; }
+
+    @media (max-width: 980px) {
+      .hero-grid, .dark-grid { grid-template-columns: 1fr; gap: 46px; }
+      .hero-visual { min-height: 540px; order: 2; }
+      .hero-copy { max-width: 720px; }
+      .float-a { left: 4%; top: 30px; }
+      .float-b { left: 2%; bottom: 40px; }
+      .float-c { right: 2%; top: 90px; }
+      .features { grid-template-columns: repeat(2, 1fr); }
+      .split { grid-template-columns: 1fr; gap: 40px; }
+      .split-media { order: 2; }
+      .security-items { grid-template-columns: 1fr 1fr; }
+      .gallery { grid-template-columns: repeat(2, 1fr); }
+      .gallery .shot:last-child { display: none; }
+      .cta-inner { align-items: flex-start; flex-direction: column; }
+    }
+    @media (max-width: 760px) {
+      .wrap { width: min(100% - 32px, 1160px); }
+      .nav-links { display: none; }
+      .nav-inner { min-height: 66px; }
+      .nav-actions .nav-github { display: none; }
+      .hero { padding: 58px 0 42px; }
+      .hero-visual { min-height: 500px; }
+      .float { font-size: 11px; padding: 8px 11px; }
+      .float-c { display: none; }
+      .protocol-inner { flex-direction: column; align-items: flex-start; gap: 10px; }
+      .section { padding: 72px 0; }
+      .features, .steps { grid-template-columns: 1fr; }
+      .features { gap: 12px; }
+      .security-items { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+      .footer-brand { grid-column: 1 / -1; }
+      .gallery { grid-template-columns: 1fr; }
+      .gallery .shot:last-child { display: flex; }
+      .cta { padding: 56px 0; }
+    }
+    @media (max-width: 520px) {
+      h1 { font-size: 44px; }
+      .hero-actions .btn, .cta-actions .btn { width: 100%; }
+      .float-b { display: none; }
+      .protocols span { font-size: 11px; }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+      .footer-bottom { flex-direction: column; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="/" aria-label="Simple List home">
+        <img class="brand-mark" src="logo.png" alt="">
+        <span>Simple List</span>
+      </a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="#features">Features</a>
+        <a href="#screens">Screens</a>
+        <a href="#security">Security</a>
+        <a href="#how">How it works</a>
+        <a href="privacy.html">Privacy</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="btn btn-primary btn-sm" href="https://github.com/carleseee/SimpleList/releases/latest" rel="noopener">Download</a>
+        <a class="nav-github" href="https://github.com/carleseee" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">Android · Lists · Notes</p>
+          <h1>Your lists.<br><span>Your rules.</span></h1>
+          <p class="lead">Lists, to-dos and notes — private or shared.</p>
+          <p class="sub">
+            Shopping lists, songs, gift ideas, things to do and notes. Keep them to yourself or
+            share them with the people you choose, like a clean notebook for everything. No ads,
+            no tracking, and your content is encrypted on the device before it reaches the cloud.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="https://github.com/carleseee/SimpleList/releases/latest" rel="noopener">Download for Android</a>
+            <a class="btn btn-ghost" href="privacy.html">Privacy policy</a>
+          </div>
+          <div class="trust">
+            <span>Encrypted on device</span>
+            <span>No ads</span>
+            <span>No tracking</span>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div class="glow" aria-hidden="true"></div>
+          <div class="app-card">
+            <img src="logo.png" alt="Simple List app icon">
+            <h3>Weekend</h3>
+            <p class="app-sub">Private · 3 items left</p>
+            <div class="app-row"><span><span class="check">✓</span> Bread</span><span>Done</span></div>
+            <div class="app-row"><span>Milk</span><span>To buy</span></div>
+            <div class="app-row"><span>Gift for Marco</span><span>Ideas</span></div>
+            <div class="app-row"><span>Call the plumber</span><span>Tomorrow</span></div>
+          </div>
+          <div class="float float-a"><span class="live" aria-hidden="true"></span> Lists · To-Do · Notes</div>
+          <div class="float float-b">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+            AES-256 E2EE
+          </div>
+          <div class="float float-c">Calendar sync</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="protocol-bar">
+      <div class="wrap protocol-inner">
+        <span>One app. Three simple things.</span>
+        <div class="protocols">
+          <span>Lists</span>
+          <span>To-Do</span>
+          <span>Notes</span>
+          <span>Sharing</span>
+          <span>Reminders</span>
+        </div>
+      </div>
+    </div>
+
+    <section class="section" id="features">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <p class="eyebrow">Everything in one place</p>
+          <h2>Small app. Serious lists.</h2>
+          <p>Simple List puts the things you write down every day in one clean Material 3 interface — and keeps the rest out of your way.</p>
+        </div>
+        <div class="features">
+          <article class="feature reveal">
+            <div class="icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"/><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/></svg>
+            </div>
+            <h3>Any kind of list</h3>
+            <p>Shopping, songs, films, gift ideas. Just the item name, a check mark and the order you like.</p>
+          </article>
+          <article class="feature reveal">
+            <div class="icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="m9 15 2 2 4-4"/></svg>
+            </div>
+            <h3>To-dos that remind you</h3>
+            <p>Due dates, times, priorities and subtasks. Local reminders ring when something is due.</p>
+          </article>
+          <article class="feature reveal">
+            <div class="icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/><path d="M8 9h8M8 13h5"/></svg>
+            </div>
+            <h3>Notes that stay useful</h3>
+            <p>Search, filter, pin the important ones, and attach encrypted photos or files. Everything is saved in a clean full-height editor.</p>
+          </article>
+          <article class="feature reveal">
+            <div class="icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17.5" cy="9.5" r="2.5"/><path d="M16 20a4.5 4.5 0 0 1 5-4.5"/></svg>
+            </div>
+            <h3>Share live with a link</h3>
+            <p>Send a list, to-do or note as an invite link: whoever opens it joins as a participant and can add, edit and remove content in real time. Or send plain text when you only need a copy.</p>
+          </article>
+          <article class="feature reveal">
+            <div class="icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+            </div>
+            <h3>Encrypted end to end</h3>
+            <p>Every list, task, note and attachment is encrypted on your device with AES-256-GCM before it leaves the phone.</p>
+          </article>
+          <article class="feature reveal">
+            <div class="icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4 4 0 0 1 0-8 5.5 5.5 0 0 1 10.5-1.5A3.5 3.5 0 0 1 18 18H7Z"/><path d="M12 12v5M9.5 14.5 12 12l2.5 2.5"/></svg>
+            </div>
+            <h3>Drive backup</h3>
+            <p>Your recovery phrase is saved in the app's private Drive App Data folder, so a new phone can restore your lists.</p>
+          </article>
+          <article class="feature reveal">
+            <div class="icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M12 14v3M10.5 15.5h3"/></svg>
+            </div>
+            <h3>Google Calendar sync</h3>
+            <p>Optional: tasks with a due date become events in your Google Calendar and stay updated automatically.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-soft" id="organize">
+      <div class="wrap split">
+        <div class="split-copy reveal">
+          <p class="eyebrow">Built around your routine</p>
+          <h2>Only the things you write down.</h2>
+          <p>Not every list needs quantities, categories or a dozen settings. A name, a check mark and the right order are enough — whether it is the shopping list or the songs for the drive home.</p>
+          <ul class="checklist">
+            <li>Multiple lists, private or shared</li>
+            <li>Hold and drag to reorder chips and items</li>
+            <li>Completed section and one-tap cleanup</li>
+            <li>Move items between lists or undo a deletion</li>
+          </ul>
+          <a class="text-link" href="privacy.html">Read the privacy policy <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="split-media reveal">
+          <div class="app-card small">
+            <img src="logo.png" alt="">
+            <h3>This week</h3>
+            <p class="app-sub">Your day at a glance</p>
+            <div class="app-row"><span>Lists</span><span>4 lists</span></div>
+            <div class="app-row"><span>To-Do</span><span>3 tasks due</span></div>
+            <div class="app-row"><span>Notes</span><span>7 notes</span></div>
+            <div class="app-row"><span>Google Calendar</span><span>Synced</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="dark" id="security">
+      <div class="wrap dark-grid">
+        <div class="dark-copy reveal">
+          <p class="eyebrow">Security &amp; privacy</p>
+          <h2>Your lists. Your keys.</h2>
+          <p>Your lists, to-dos and notes are encrypted on the device before they ever leave it. Firebase stores ciphertext and only the minimum metadata needed to sync and share them.</p>
+          <div class="security-items">
+            <div class="security-item">
+              <h3>AES-256-GCM</h3>
+              <p>List items, tasks, due dates, priorities, subtasks, notes and attachments are encrypted locally.</p>
+            </div>
+            <div class="security-item">
+              <h3>Android Keystore</h3>
+              <p>Device private keys stay in hardware-backed storage and are never uploaded.</p>
+            </div>
+            <div class="security-item">
+              <h3>Drive App Data</h3>
+              <p>The recovery phrase lives in the app's hidden Drive folder, not in a public file.</p>
+            </div>
+            <div class="security-item">
+              <h3>No ads or tracking</h3>
+              <p>No advertising, no profiling analytics, no data selling.</p>
+            </div>
+          </div>
+          <a class="btn btn-light" href="https://github.com/carleseee/SimpleList/releases/latest" rel="noopener">Download the app</a>
+        </div>
+        <div class="dark-media reveal">
+          <div class="app-card dark-card">
+            <img src="logo.png" alt="">
+            <h3>Encrypted by default</h3>
+            <p class="app-sub">Your content</p>
+            <div class="app-row"><span>Cloud storage</span><span>Ciphertext</span></div>
+            <div class="app-row"><span>Private keys</span><span>Keystore</span></div>
+            <div class="app-row"><span>Recovery</span><span>Drive App Data</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="screens">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <p class="eyebrow">See it in action</p>
+          <h2>Three little screens. One calm app.</h2>
+          <p>A preview of the three sections with demo data. No personal data is shown.</p>
+        </div>
+        <div class="gallery">
+          <figure class="shot reveal">
+            <img class="shot-img" src="screenshots/lists.png" alt="Simple List — Lists screen" loading="lazy">
+            <figcaption><strong>Lists</strong><span>Anything you need to remember, one name at a time.</span></figcaption>
+          </figure>
+          <figure class="shot reveal">
+            <img class="shot-img" src="screenshots/todos.png" alt="Simple List — To-Do screen" loading="lazy">
+            <figcaption><strong>To-Do</strong><span>Dates, reminders, priorities and subtasks.</span></figcaption>
+          </figure>
+          <figure class="shot reveal">
+            <img class="shot-img" src="screenshots/notes.png" alt="Simple List — Notes screen" loading="lazy">
+            <figcaption><strong>Notes</strong><span>Search, filter, pin and edit without rush.</span></figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-soft" id="how">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <p class="eyebrow">How it works</p>
+          <h2>Three steps to a tidy list.</h2>
+        </div>
+        <div class="steps">
+          <article class="step reveal">
+            <div class="step-num">1</div>
+            <h3>Create a list</h3>
+            <p>Choose a name and add the things you need — just their names, nothing else.</p>
+          </article>
+          <article class="step reveal">
+            <div class="step-num">2</div>
+            <h3>Invite whoever you want</h3>
+            <p>Share a live invite link to collaborate, or send a plain text copy. Manage or remove participants from the avatars or the item menu at any time.</p>
+          </article>
+          <article class="step reveal">
+            <div class="step-num">3</div>
+            <h3>Check things off</h3>
+            <p>Hold to reorder, complete items, get reminders for to-dos and find any note with a quick search.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta">
+      <div class="wrap cta-inner">
+        <div>
+          <p class="eyebrow" style="color:#E0E7FF">Private by design</p>
+          <h2>Take control of your lists.</h2>
+          <p>Built for Android. No ads, no tracking, encrypted lists, to-dos and notes.</p>
+        </div>
+        <div class="cta-actions">
+          <a class="btn btn-light" href="https://github.com/carleseee/SimpleList/releases/latest" rel="noopener">Download the app</a>
+          <a class="btn btn-outline-light" href="https://github.com/carleseee/SimpleList" rel="noopener">Browse the source</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="/">
+            <img class="brand-mark" src="logo.png" alt="">
+            <span>Simple List</span>
+          </a>
+          <p class="footer-tagline">Lists, to-dos and notes for Android — private or shared, encrypted on your device.</p>
+        </div>
+        <div>
+          <h4>Product</h4>
+          <div class="footer-links">
+            <a href="#features">Features</a>
+            <a href="#screens">Screens</a>
+            <a href="#security">Security</a>
+            <a href="#how">How it works</a>
+          </div>
+        </div>
+        <div>
+          <h4>Resources</h4>
+          <div class="footer-links">
+            <a href="privacy.html">Privacy policy</a>
+            <a href="https://github.com/carleseee/SimpleList/releases/latest" rel="noopener">Releases</a>
+            <a href="https://github.com/carleseee" rel="noopener">GitHub</a>
+          </div>
+        </div>
+        <div>
+          <h4>Project</h4>
+          <div class="footer-links">
+            <a href="https://github.com/carleseee/SimpleList" rel="noopener">GitHub</a>
+            <a href="https://github.com/carleseee/SimpleList/blob/main/LICENSE" rel="noopener">License</a>
+            <a href="https://github.com/carleseee/SimpleList/issues" rel="noopener">Issues</a>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 Simple List</span>
+        <span>No ads · No tracking · Encrypted lists, to-dos and notes</span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

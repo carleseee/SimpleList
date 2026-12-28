@@ -1,0 +1,37 @@
+# Gradle & Build
+.gradle/
+.kotlin/
+build/
+app/build/
+app/release/
+release/
+captures/
+.cxx/
+*.apk
+*.ap_
+*.aab
+
+# Firebase
+.firebase/
+
+# Android Studio / IntelliJ
+.idea/
+*.iml
+local.properties
+.navigation/
+
+# Firebase & Signing Secrets
+app/google-services.json
+*.jks
+*.keystore
+debug.keystore
+keystore.properties
+.env
+
+# Local agent notes
+AGENTS.md
+
+# OS & Misc
+.DS_Store
+Thumbs.db
+*.log

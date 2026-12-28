@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy Policy — Simple List</title>
+  <meta name="description" content="Simple List privacy policy: Google account, encrypted lists, to-dos and notes, sharing, Google Drive backup and your rights.">
+  <meta name="theme-color" content="#5B5BD6">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <style>
+    :root {
+      --brand: #5B5BD6;
+      --brand-deep: #4338CA;
+      --brand-light: #A5B4FC;
+      --sky: #EEF2FF;
+      --sky-strong: #C7D2FE;
+      --navy: #0B1220;
+      --ink: #0F172A;
+      --muted: #475569;
+      --line: #E2E8F0;
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --green: #22C55E;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; line-height: 1.7; -webkit-font-smoothing: antialiased; }
+    img { max-width: 100%; display: block; }
+    a { color: var(--brand); }
+    code { background: #F1F5F9; padding: 2px 6px; border-radius: 6px; font-size: .9em; }
+    :focus-visible { outline: 3px solid rgba(91, 91, 214, .45); outline-offset: 3px; }
+    .wrap { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+    .skip { position: absolute; left: 12px; top: -60px; z-index: 100; background: var(--navy); color: #fff; padding: 10px 16px; border-radius: 10px; text-decoration: none; font-weight: 700; }
+    .skip:focus { top: 12px; }
+    .nav { position: sticky; top: 0; z-index: 50; background: rgba(248, 250, 252, .88); border-bottom: 1px solid rgba(226, 232, 240, .8); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+    .nav-inner { display: flex; align-items: center; gap: 26px; min-height: 74px; }
+    .brand { display: inline-flex; align-items: center; gap: 11px; color: var(--ink); text-decoration: none; font-weight: 800; letter-spacing: -.02em; font-size: 18px; white-space: nowrap; }
+    .brand-mark { width: 38px; height: 38px; border-radius: 11px; flex: 0 0 auto; box-shadow: 0 6px 14px rgba(67, 56, 202, .22); }
+    .nav-links { display: flex; align-items: center; gap: 24px; margin-left: 18px; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 600; }
+    .nav-links a:hover, .nav-links a.active { color: var(--ink); }
+    .nav-actions { display: flex; align-items: center; gap: 12px; margin-left: auto; }
+    .nav-github { color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 650; }
+    .nav-github:hover { color: var(--ink); }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 13px 21px; border-radius: 999px; border: 1px solid transparent; text-decoration: none; font-size: 14px; font-weight: 700; line-height: 1; transition: transform .18s ease, box-shadow .18s ease, background .18s ease, border-color .18s ease; white-space: nowrap; }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary { background: var(--brand); color: #fff; box-shadow: 0 10px 24px rgba(67, 56, 202, .24); }
+    .btn-primary:hover { background: var(--brand-deep); }
+    .btn-sm { padding: 10px 16px; font-size: 13px; }
+    .eyebrow { margin: 0 0 12px; font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--brand); }
+
+    .doc-hero { position: relative; overflow: hidden; padding: 66px 0 52px; border-bottom: 1px solid var(--line); background: radial-gradient(ellipse 60% 70% at 82% 10%, rgba(165, 180, 252, .2), transparent 70%), radial-gradient(ellipse 50% 60% at 8% 20%, rgba(91, 91, 214, .08), transparent 70%); }
+    .doc-hero::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .5; background-image: linear-gradient(rgba(148, 163, 184, .1) 1px, transparent 1px), linear-gradient(90deg, rgba(148, 163, 184, .1) 1px, transparent 1px); background-size: 44px 44px; mask-image: linear-gradient(to bottom, rgba(0,0,0,.8), transparent 80%); -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,.8), transparent 80%); }
+    .doc-hero .wrap { position: relative; z-index: 1; }
+    .crumbs { margin: 0 0 18px; color: var(--muted); font-size: 13px; font-weight: 600; }
+    .crumbs a { color: var(--muted); text-decoration: none; }
+    .crumbs a:hover { color: var(--brand); }
+    .doc-hero h1 { margin: 0; font-size: clamp(40px, 6vw, 62px); line-height: .98; letter-spacing: -.05em; font-weight: 800; max-width: 720px; }
+    .doc-hero .lead { margin: 18px 0 0; max-width: 680px; color: var(--muted); font-size: 17px; }
+    .meta { margin: 18px 0 0; color: var(--muted); font-size: 13px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+    .chip { display: inline-flex; align-items: center; gap: 7px; background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 7px 12px; color: var(--muted); font-size: 12px; font-weight: 700; }
+    .chip::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 4px rgba(34, 197, 94, .12); }
+
+    .doc-layout { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 40px; padding: 56px 0 90px; align-items: start; }
+    .toc { position: sticky; top: 100px; background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 20px; }
+    .toc strong { display: block; margin-bottom: 10px; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+    .toc a { display: block; padding: 5px 0; color: var(--muted); text-decoration: none; font-size: 13px; }
+    .toc a:hover { color: var(--brand); }
+    .doc { background: #fff; border: 1px solid var(--line); border-radius: 24px; padding: 40px; box-shadow: 0 18px 50px rgba(15, 23, 42, .05); min-width: 0; }
+    .doc section { scroll-margin-top: 100px; padding-top: 30px; margin-top: 30px; border-top: 1px solid var(--line); }
+    .doc section:first-child { padding-top: 0; margin-top: 0; border-top: 0; }
+    .doc h2 { margin: 0 0 10px; font-size: 22px; line-height: 1.2; letter-spacing: -.03em; }
+    .doc h3 { margin: 20px 0 6px; font-size: 15px; }
+    .doc p { margin: 0 0 11px; color: var(--muted); font-size: 14.5px; }
+    .doc ul { margin: 8px 0 14px; padding-left: 21px; color: var(--muted); font-size: 14.5px; }
+    .doc li { margin: 5px 0; }
+    .doc strong { color: var(--ink); }
+    .callout { border: 1px solid var(--sky-strong); background: #F5F6FF; border-radius: 16px; padding: 15px 17px; margin: 16px 0; }
+    .callout p { margin: 0; color: var(--brand-deep); }
+    .callout.warn { border-color: #FDE68A; background: #FFFBEB; }
+    .callout.warn p { color: #92400E; }
+    .back { display: inline-flex; align-items: center; gap: 6px; margin-top: 26px; color: var(--brand); text-decoration: none; font-weight: 700; font-size: 14px; }
+    .back:hover { text-decoration: underline; }
+
+    .footer { background: var(--navy); color: #94A3B8; padding: 46px 0 20px; }
+    .footer-grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 28px; }
+    .footer .brand { color: #fff; }
+    .footer .brand-mark { box-shadow: none; }
+    .footer-tagline { margin: 14px 0 0; max-width: 300px; font-size: 13px; color: #94A3B8; }
+    .footer h4 { margin: 0 0 12px; color: #E2E8F0; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; }
+    .footer-links { display: grid; gap: 8px; }
+    .footer-links a { color: #94A3B8; text-decoration: none; font-size: 13px; }
+    .footer-links a:hover { color: #fff; }
+    .footer-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 20px; margin-top: 32px; padding-top: 18px; border-top: 1px solid rgba(148, 163, 184, .16); font-size: 12px; color: #64748B; }
+
+    @media (max-width: 900px) {
+      .doc-layout { grid-template-columns: 1fr; gap: 22px; padding-top: 36px; }
+      .toc { position: static; }
+      .toc a { display: inline-block; margin-right: 14px; }
+      .doc { padding: 28px; }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 620px) {
+      .wrap { width: min(100% - 32px, 1120px); }
+      .nav-links { display: none; }
+      .nav-inner { min-height: 66px; }
+      .nav-actions .nav-github { display: none; }
+      .doc-hero { padding: 48px 0 36px; }
+      .doc { padding: 22px; }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+      .footer-bottom { flex-direction: column; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="/" aria-label="Simple List home">
+        <img class="brand-mark" src="logo.png" alt="">
+        <span>Simple List</span>
+      </a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="index.html">Home</a>
+        <a href="index.html#features">Features</a>
+        <a href="index.html#security">Security</a>
+        <a href="privacy.html" class="active" aria-current="page">Privacy</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="btn btn-primary btn-sm" href="https://github.com/carleseee/SimpleList/releases/latest" rel="noopener">Download</a>
+        <a class="nav-github" href="https://github.com/carleseee" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="doc-hero">
+      <div class="wrap">
+        <p class="crumbs"><a href="/">Simple List</a> / Privacy</p>
+        <p class="eyebrow">Privacy</p>
+        <h1>Privacy, by design.</h1>
+        <p class="lead">The short version: your lists, to-dos and notes are encrypted on your device, the app has no ads or profiling, and Drive backup is limited to the app's private App Data folder.</p>
+        <p class="meta">Last updated: December 30, 2026</p>
+        <div class="chips">
+          <span class="chip">Encrypted on device</span>
+          <span class="chip">No ads or profiling</span>
+          <span class="chip">Private Drive backup</span>
+          <span class="chip">Optional Calendar sync</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap doc-layout">
+      <aside class="toc" aria-label="On this page">
+        <strong>On this page</strong>
+        <a href="#scope">1. Scope</a>
+        <a href="#access">2. What the app accesses</a>
+        <a href="#no-collect">3. What we do not collect</a>
+        <a href="#sharing">4. Sharing &amp; retention</a>
+        <a href="#security">5. Security</a>
+        <a href="#rights">6. Your rights</a>
+        <a href="#children">7. Children</a>
+        <a href="#changes">8. Changes</a>
+        <a href="#contact">9. Contact</a>
+      </aside>
+
+      <article class="doc">
+        <section id="scope">
+          <h2>1. Scope</h2>
+          <p>
+            This policy covers the <strong>Simple List</strong> Android app and this website. Simple List is a
+            personal project for keeping lists, to-dos and notes, private or shared with the people you choose.
+            It is not an advertising or data business.
+          </p>
+          <p>
+            The developer of Simple List is the data controller for the limited data described below. This
+            website is hosted on Firebase Hosting; it does not use accounts, advertising or analytics scripts.
+          </p>
+        </section>
+
+        <section id="access">
+          <h2>2. What the app accesses</h2>
+
+          <h3>Guest mode (local only)</h3>
+          <p>
+            You can use Simple List without signing in. In guest mode, lists, to-dos and notes are stored only
+            on your device and are never sent to Firebase.
+          </p>
+
+          <h3>Google account (optional)</h3>
+          <p>
+            If you sign in with Google, Firebase Authentication provides your account ID, email address, display
+            name and profile photo. They are used to identify your account and synchronise your data. Your
+            Google password is never received or stored.
+          </p>
+
+          <h3>Lists, to-dos, notes and attachments</h3>
+          <p>
+            List names and item names; to-do list names and tasks (title, notes, due date and time, priority and
+            subtasks); note titles and text; images and files attached to notes (file name, type, size and
+            content). This content is <strong>encrypted on the device</strong> with
+            AES-256-GCM before it is sent to Cloud Firestore. Firebase stores the ciphertext and only the
+            non-encrypted metadata needed for synchronisation (IDs, timestamps, owner and member UIDs).
+          </p>
+
+          <h3>Sharing with other people</h3>
+          <p>
+            You can send a list, to-do list or note as plain text, or as an invite link that lets the
+            recipient join the same encrypted item as a participant (they need to sign in with Google).
+            The invite link carries the item's encryption key only in the URL fragment, which is never sent
+            to the hosting server. Participants can add, edit and remove content; the owner can remove
+            participants and a participant can leave at any time. Removing access stops future access, but
+            information someone already downloaded cannot be revoked. The app may also store a one-way
+            SHA-256 hash of your email address with your account ID in a non-public lookup collection, and
+            your display name and profile photo for shared items. There is no public list of users.
+          </p>
+
+          <h3>Google Calendar (optional)</h3>
+          <p>
+            If you turn on Google Calendar sync, the app asks for permission to view and edit events
+            (<code>https://www.googleapis.com/auth/calendar.events</code>) and uses it only on your primary
+            calendar: it creates, updates and deletes events for your to-do tasks that have a due date and
+            that were created by the app. Event titles, notes and subtasks are sent to Google Calendar for
+            this purpose; attachments and lists are not. The app does not show or use other calendar events
+            for any other purpose. Access tokens are kept in memory and managed by Google Play services; you
+            can turn sync off at any time in Options, which stops further updates.
+          </p>
+
+          <h3>Keys and backups</h3>
+          <p>
+            Each list, to-do list and note has its own random key. The device private key stays in the Android
+            Keystore and object keys are wrapped per device with RSA. To let you restore your content on a new
+            device, a recovery phrase is stored in the app's private Google Drive App Data folder
+            (<code>https://www.googleapis.com/auth/drive.appdata</code>, file
+            <code>simplelist-recovery-v1.json</code>). The app cannot see, read, modify or delete any other file
+            in your Google Drive.
+          </p>
+          <div class="callout warn">
+            <p>
+              The recovery phrase in the Drive folder is protected by your Google account, but it is not
+              encrypted with a separate password. Anyone with full access to your Google account could
+              potentially read it. Keep your account access secure.
+            </p>
+          </div>
+
+          <h3>Reminders</h3>
+          <p>
+            To-do reminders are scheduled locally on your device. The task title is used in the notification and is
+            not sent anywhere. You can disable reminders in the app settings.
+          </p>
+
+          <h3>Technical data</h3>
+          <p>
+            Firebase App Check may collect technical device-integrity signals to protect the project from abuse.
+            If update checks are enabled, the app contacts GitHub to read release information; those requests
+            contain the app version and normal network metadata, not your content. The app does not include
+            advertising, profiling analytics or third-party trackers.
+          </p>
+        </section>
+
+        <section id="no-collect">
+          <h2>3. What we do not collect</h2>
+          <ul>
+            <li>No advertising identifiers, ad networks or behavioural profiling.</li>
+            <li>No sale or rental of personal data to third parties.</li>
+            <li>No Google password, payment card data or bank details.</li>
+            <li>No access to files in your Google Drive outside the app's private App Data folder.</li>
+            <li>No use of Google Calendar data for advertising, profiling or any purpose other than the optional task sync you enable.</li>
+            <li>No analytics scripts on this website.</li>
+          </ul>
+          <p>
+            Simple List's use and transfer to any other app of information received from Google APIs will
+            adhere to the Google API Services User Data Policy, including the Limited Use requirements.
+          </p>
+        </section>
+
+        <section id="sharing">
+          <h2>4. Data sharing and retention</h2>
+          <p>
+            Data is shared with the people you send a list, to-do list or note to, with Google (Firebase
+            Authentication, Cloud Firestore, App Check, Drive App Data and Google Calendar when you enable
+            sync) as the technical provider, and with GitHub for release checks and support. We do not share
+            data with advertisers or data brokers.
+          </p>
+          <p>
+            Data is retained until you delete it. You can delete items, lists, to-do lists, notes and shared
+            access directly in the app. You can sign out or revoke Google access from your Google Account
+            permissions page, and remove the Drive App Data file from your Google Drive settings. To request
+            complete deletion of residual data, including backups, contact the developer through GitHub (see
+            section 9).
+          </p>
+        </section>
+
+        <section id="security">
+          <h2>5. Security</h2>
+          <p>
+            Lists, to-dos, notes and note attachments are encrypted on the device; device private keys stay in
+            the Android Keystore and network communication uses TLS. No system is 100% secure: if you suspect
+            unauthorised access, revoke Google access and contact the developer.
+          </p>
+        </section>
+
+        <section id="rights">
+          <h2>6. Your rights (GDPR)</h2>
+          <p>
+            You may request access, rectification, erasure, restriction, portability and objection to processing,
+            and withdraw consent at any time. Contact the developer through GitHub. You also have the right to
+            lodge a complaint with the Italian data protection authority
+            (<a href="https://www.garanteprivacy.it" rel="noopener">garanteprivacy.it</a>).
+          </p>
+        </section>
+
+        <section id="children">
+          <h2>7. Children</h2>
+          <p>Simple List is not intended for children under 14 and does not knowingly collect data from children.</p>
+        </section>
+
+        <section id="changes">
+          <h2>8. Changes</h2>
+          <p>This policy may be updated to reflect changes to the app or applicable law. The last update date is shown at the top of this page.</p>
+        </section>
+
+        <section id="contact">
+          <h2>9. Contact</h2>
+          <p>
+            Data controller: the developer of Simple List. For privacy requests, support or deletion, contact the
+            developer on GitHub: <a href="https://github.com/carleseee/SimpleList/issues" rel="noopener">github.com/carleseee/SimpleList/issues</a>.
+          </p>
+          <div class="callout">
+            <p>
+              GitHub is the support and privacy contact channel. Please do not post passwords, recovery phrases
+              or other sensitive personal data in public issues.
+            </p>
+          </div>
+          <a class="back" href="/">← Back to Simple List</a>
+        </section>
+      </article>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="/">
+            <img class="brand-mark" src="logo.png" alt="">
+            <span>Simple List</span>
+          </a>
+          <p class="footer-tagline">Lists, to-dos and notes for Android — private or shared, encrypted on your device.</p>
+        </div>
+        <div>
+          <h4>Product</h4>
+          <div class="footer-links">
+            <a href="index.html#features">Features</a>
+            <a href="index.html#security">Security</a>
+            <a href="index.html#how">How it works</a>
+          </div>
+        </div>
+        <div>
+          <h4>Resources</h4>
+          <div class="footer-links">
+            <a href="privacy.html">Privacy policy</a>
+            <a href="https://github.com/carleseee/SimpleList/releases/latest" rel="noopener">Releases</a>
+            <a href="https://github.com/carleseee" rel="noopener">GitHub</a>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 Simple List</span>
+        <span>No ads · No tracking · Encrypted lists, to-dos and notes</span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

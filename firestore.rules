@@ -1,0 +1,474 @@
+rules_version = '2';
+
+// Simple List — Firestore security rules
+// Collections:
+//   lists/{listId}            + items/{itemId} + keys/{keyId}
+//   todoLists/{todoListId}    + tasks/{taskId} + keys/{keyId}
+//   notes/{noteId}            + keys/{keyId}
+//   users/{uid}               + private/vault
+//   publicProfiles/{uid}
+//   userDirectory/{emailHash}
+//   userKeys/{uid}/devices/{deviceId}
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- HELPERS ---
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function uid() {
+      return request.auth.uid;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidMemberList(members) {
+      return members is list &&
+             members.size() >= 1 &&
+             members.size() <= 50 &&
+             members[0] is string;
+    }
+
+    function isEncryptedContent(data, maxSize) {
+      return ('encPayload' in data) &&
+             ('encIv' in data) &&
+             ('encVersion' in data) &&
+             data.encPayload is string &&
+             data.encPayload.size() > 0 &&
+             data.encPayload.size() <= maxSize &&
+             data.encIv is string &&
+             data.encIv.size() > 0 &&
+             data.encIv.size() <= 64 &&
+             data.encVersion is int &&
+             data.encVersion == 1;
+    }
+
+    function isValidVaultWrap(data) {
+      return (!('vaultWrappedPayload' in data) ||
+                (data.vaultWrappedPayload is string &&
+                 data.vaultWrappedPayload.size() > 0 &&
+                 data.vaultWrappedPayload.size() <= 500 &&
+                 'vaultWrappedIv' in data &&
+                 data.vaultWrappedIv is string &&
+                 data.vaultWrappedIv.size() > 0 &&
+                 data.vaultWrappedIv.size() <= 64)) &&
+             (!('vaultWrappedIv' in data) || ('vaultWrappedPayload' in data));
+    }
+
+    function isValidDeviceKey(data) {
+      return ('userId' in data) && ('deviceId' in data) && ('publicKey' in data) && ('updatedAt' in data) &&
+             data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.deviceId is string && data.deviceId.size() >= 1 && data.deviceId.size() <= 128 &&
+             data.publicKey is string && data.publicKey.size() >= 100 && data.publicKey.size() <= 2000 &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidKeyDoc(data) {
+      return ('userId' in data) && ('deviceId' in data) && ('wrappedKey' in data) &&
+             ('createdAt' in data) && ('updatedAt' in data) &&
+             data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.deviceId is string && data.deviceId.size() >= 1 && data.deviceId.size() <= 200 &&
+             data.wrappedKey is string && data.wrappedKey.size() >= 100 && data.wrappedKey.size() <= 2000 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidKeyIdFor(keyId, data) {
+      return keyId is string &&
+             data.userId is string &&
+             data.deviceId is string &&
+             keyId == data.userId + '_' + data.deviceId;
+    }
+
+    function keyPayloadAllowed(keyId) {
+      return isValidKeyDoc(incoming()) && isValidKeyIdFor(keyId, incoming());
+    }
+
+    // --- USER PROFILES ---
+    match /users/{userId} {
+      allow get: if signedIn() && isValidId(userId) && uid() == userId;
+      allow list: if signedIn() && uid() == userId;
+
+      allow create: if signedIn() &&
+                       isValidId(userId) &&
+                       uid() == userId &&
+                       incoming().userId == uid() &&
+                       incoming().displayName is string &&
+                       incoming().displayName.size() >= 1 &&
+                       incoming().displayName.size() <= 80 &&
+                       (!('email' in incoming()) || incoming().email == null ||
+                         (incoming().email is string && incoming().email.size() <= 150)) &&
+                       (!('photoUrl' in incoming()) || incoming().photoUrl == null ||
+                         (incoming().photoUrl is string && incoming().photoUrl.size() <= 500)) &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'email', 'photoUrl', 'createdAt', 'updatedAt']) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time;
+
+      allow update: if signedIn() &&
+                       isValidId(userId) &&
+                       uid() == userId &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().displayName is string &&
+                       incoming().displayName.size() >= 1 &&
+                       incoming().displayName.size() <= 80 &&
+                       (!('email' in incoming()) || incoming().email == null ||
+                         (incoming().email is string && incoming().email.size() <= 150)) &&
+                       (!('photoUrl' in incoming()) || incoming().photoUrl == null ||
+                         (incoming().photoUrl is string && incoming().photoUrl.size() <= 500)) &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'photoUrl', 'updatedAt']);
+
+      allow delete: if false;
+
+      // Personal vault: recovery-phrase-wrapped vault key. Only the owner can read it.
+      match /private/{docId} {
+        allow get: if signedIn() && isValidId(userId) && uid() == userId && docId == 'vault';
+        allow list: if false;
+        allow create, update: if signedIn() &&
+                                 isValidId(userId) &&
+                                 uid() == userId &&
+                                 docId == 'vault' &&
+                                 incoming().keys().hasAll(['recoverySalt', 'recoveryIv', 'recoveryWrappedKey', 'recoveryVersion', 'updatedAt']) &&
+                                 incoming().keys().hasOnly(['recoverySalt', 'recoveryIv', 'recoveryWrappedKey', 'recoveryVersion', 'updatedAt']) &&
+                                 incoming().recoverySalt is string && incoming().recoverySalt.size() >= 8 && incoming().recoverySalt.size() <= 64 &&
+                                 incoming().recoveryIv is string && incoming().recoveryIv.size() >= 8 && incoming().recoveryIv.size() <= 64 &&
+                                 incoming().recoveryWrappedKey is string && incoming().recoveryWrappedKey.size() >= 16 && incoming().recoveryWrappedKey.size() <= 512 &&
+                                 incoming().recoveryVersion is int && incoming().recoveryVersion == 1 &&
+                                 incoming().updatedAt is timestamp && incoming().updatedAt <= request.time;
+        allow delete: if false;
+      }
+    }
+
+    // --- PUBLIC PROFILES (name + avatar shown to people you share with) ---
+    match /publicProfiles/{userId} {
+      allow get: if signedIn() && isValidId(userId);
+      allow list: if false;
+      allow create, update: if signedIn() &&
+                               isValidId(userId) &&
+                               uid() == userId &&
+                               incoming().keys().hasOnly(['displayName', 'photoUrl', 'updatedAt']) &&
+                               incoming().displayName is string &&
+                               incoming().displayName.size() >= 1 &&
+                               incoming().displayName.size() <= 80 &&
+                               (!('photoUrl' in incoming()) || incoming().photoUrl == null ||
+                                 (incoming().photoUrl is string && incoming().photoUrl.size() <= 500)) &&
+                               incoming().updatedAt is timestamp && incoming().updatedAt <= request.time;
+      allow delete: if false;
+    }
+
+    // --- EMAIL DIRECTORY (point lookup only: resolves an email to an account UID) ---
+    match /userDirectory/{emailHash} {
+      allow get: if signedIn() && isValidId(emailHash);
+      allow list: if false;
+      allow create, update: if signedIn() &&
+                               isValidId(emailHash) &&
+                               incoming().keys().hasOnly(['uid', 'updatedAt']) &&
+                               incoming().uid == uid() &&
+                               incoming().updatedAt is timestamp && incoming().updatedAt <= request.time;
+      allow delete: if signedIn() && existing().uid == uid();
+    }
+
+    // --- PUBLIC DEVICE KEYS (E2EE) ---
+    match /userKeys/{userId} {
+      allow get: if signedIn() && isValidId(userId);
+      allow list: if false;
+      allow create, update: if signedIn() &&
+                               isValidId(userId) &&
+                               uid() == userId &&
+                               incoming().userId == uid() &&
+                               incoming().keys().hasOnly(['userId', 'updatedAt']) &&
+                               incoming().updatedAt is timestamp && incoming().updatedAt <= request.time;
+      allow delete: if false;
+
+      match /devices/{deviceId} {
+        allow get: if signedIn() && isValidId(userId) && isValidId(deviceId);
+        allow list: if signedIn() && isValidId(userId);
+        allow create, update: if signedIn() &&
+                                 isValidId(userId) &&
+                                 isValidId(deviceId) &&
+                                 uid() == userId &&
+                                 isValidDeviceKey(incoming()) &&
+                                 incoming().userId == uid() &&
+                                 incoming().deviceId == deviceId;
+        allow delete: if signedIn() && isValidId(userId) && uid() == userId;
+      }
+    }
+
+    // --- GENERIC ROOT OBJECT VALIDATION (list, todoList, note) ---
+    function isValidRootObject(data, isNote) {
+      return isValidId(data.ownerUid) &&
+             isValidMemberList(data.memberUids) &&
+             isEncryptedContent(data, isNote ? 450000 : 80000) &&
+             isValidVaultWrap(data) &&
+             (!('sortOrder' in data) || (data.sortOrder is int && data.sortOrder >= 0 && data.sortOrder <= 1000)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function rootCreateAllowed(data, isNote) {
+      return signedIn() &&
+             isValidRootObject(data, isNote) &&
+             data.ownerUid == uid() &&
+             data.memberUids == [uid()] &&
+             data.keys().hasAll(['ownerUid', 'memberUids', 'encPayload', 'encIv', 'encVersion', 'createdAt', 'updatedAt']);
+    }
+
+    function rootUpdateAllowed(parentId, data, isNote) {
+      let allowedKeys = isNote
+        ? ['encPayload', 'encIv', 'encVersion', 'vaultWrappedPayload', 'vaultWrappedIv', 'memberUids', 'updatedAt']
+        : ['encPayload', 'encIv', 'encVersion', 'vaultWrappedPayload', 'vaultWrappedIv', 'sortOrder', 'memberUids', 'updatedAt'];
+      return signedIn() &&
+             isValidId(parentId) &&
+             data.ownerUid == existing().ownerUid &&
+             data.createdAt == existing().createdAt &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time &&
+             isEncryptedContent(data, isNote ? 450000 : 80000) &&
+             (!('sortOrder' in data) || (data.sortOrder is int && data.sortOrder >= 0 && data.sortOrder <= 1000)) &&
+             isValidVaultWrap(data) &&
+             data.diff(existing()).affectedKeys().hasOnly(allowedKeys) && (
+               // Existing members can edit the encrypted content while keeping the member list.
+               (uid() in existing().memberUids && data.memberUids == existing().memberUids) ||
+               // Owner can add or remove members (keeps ownership intact).
+               (uid() == existing().ownerUid &&
+                uid() in existing().memberUids &&
+                existing().ownerUid in data.memberUids &&
+                isValidMemberList(data.memberUids)) ||
+               // A non-owner member can leave by removing only themselves.
+               (uid() in existing().memberUids &&
+                uid() != existing().ownerUid &&
+                !(uid() in data.memberUids) &&
+                data.memberUids.size() == existing().memberUids.size() - 1 &&
+                existing().memberUids.hasAll(data.memberUids) &&
+                isValidMemberList(data.memberUids)) ||
+               // Anyone signed in with an invite link can join by adding only themselves.
+               (!(uid() in existing().memberUids) &&
+                uid() in data.memberUids &&
+                data.memberUids.size() == existing().memberUids.size() + 1 &&
+                data.memberUids.hasAll(existing().memberUids) &&
+                isValidMemberList(data.memberUids) &&
+                data.diff(existing()).affectedKeys().hasOnly(['memberUids', 'updatedAt']))
+             );
+    }
+
+    function rootDeleteAllowed() {
+      return signedIn() && uid() == existing().ownerUid;
+    }
+
+    // --- LISTS (only the item name is stored, encrypted) ---
+    match /lists/{listId} {
+      allow get: if signedIn() && isValidId(listId) && uid() in resource.data.memberUids;
+      allow list: if signedIn() && uid() in resource.data.memberUids;
+      allow create: if signedIn() && isValidId(listId) && rootCreateAllowed(incoming(), false) &&
+                       incoming().keys().hasOnly(['ownerUid', 'memberUids', 'sortOrder', 'encPayload', 'encIv', 'encVersion', 'vaultWrappedPayload', 'vaultWrappedIv', 'createdAt', 'updatedAt']);
+      allow update: if rootUpdateAllowed(listId, incoming(), false) &&
+                       incoming().keys().hasOnly(['ownerUid', 'memberUids', 'sortOrder', 'encPayload', 'encIv', 'encVersion', 'vaultWrappedPayload', 'vaultWrappedIv', 'createdAt', 'updatedAt']);
+      allow delete: if isValidId(listId) && rootDeleteAllowed();
+
+      match /items/{itemId} {
+        allow get: if signedIn() && isValidId(listId) && isValidId(itemId) && uid() in get(/databases/$(database)/documents/lists/$(listId)).data.memberUids;
+        allow list: if signedIn() && isValidId(listId) && uid() in get(/databases/$(database)/documents/lists/$(listId)).data.memberUids;
+        allow create: if signedIn() &&
+                         isValidId(listId) &&
+                         isValidId(itemId) &&
+                         uid() in get(/databases/$(database)/documents/lists/$(listId)).data.memberUids &&
+                         incoming().listId == listId &&
+                         isEncryptedContent(incoming(), 120000) &&
+                         incoming().keys().hasAll(['listId', 'encPayload', 'encIv', 'encVersion', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['listId', 'encPayload', 'encIv', 'encVersion', 'createdAt', 'updatedAt']) &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time;
+        allow update: if signedIn() &&
+                         isValidId(listId) &&
+                         isValidId(itemId) &&
+                         uid() in get(/databases/$(database)/documents/lists/$(listId)).data.memberUids &&
+                         incoming().listId == existing().listId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         isEncryptedContent(incoming(), 120000) &&
+                         incoming().keys().hasOnly(['listId', 'encPayload', 'encIv', 'encVersion', 'createdAt', 'updatedAt']) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['listId', 'encPayload', 'encIv', 'encVersion', 'updatedAt']);
+        allow delete: if signedIn() && isValidId(listId) && isValidId(itemId) && uid() in get(/databases/$(database)/documents/lists/$(listId)).data.memberUids;
+      }
+
+      match /keys/{keyId} {
+        allow get: if signedIn() && isValidId(listId) && isValidId(keyId) &&
+                      exists(/databases/$(database)/documents/lists/$(listId)) &&
+                      uid() in get(/databases/$(database)/documents/lists/$(listId)).data.memberUids;
+        allow list: if signedIn() && isValidId(listId) &&
+                       exists(/databases/$(database)/documents/lists/$(listId)) &&
+                       uid() in get(/databases/$(database)/documents/lists/$(listId)).data.memberUids;
+        allow create, update: if signedIn() && isValidId(listId) && isValidId(keyId) &&
+                                 exists(/databases/$(database)/documents/lists/$(listId)) &&
+                                 uid() in get(/databases/$(database)/documents/lists/$(listId)).data.memberUids &&
+                                 keyPayloadAllowed(keyId) &&
+                                 incoming().userId in getAfter(/databases/$(database)/documents/lists/$(listId)).data.memberUids;
+        allow delete: if signedIn() && isValidId(listId) && isValidId(keyId) &&
+                         (
+                           (exists(/databases/$(database)/documents/lists/$(listId)) &&
+                            uid() in get(/databases/$(database)/documents/lists/$(listId)).data.memberUids) ||
+                           uid() == resource.data.userId
+                         );
+      }
+    }
+
+    // --- TO-DO LISTS (tasks, subtasks, due date and priority are encrypted) ---
+    match /todoLists/{todoListId} {
+      allow get: if signedIn() && isValidId(todoListId) && uid() in resource.data.memberUids;
+      allow list: if signedIn() && uid() in resource.data.memberUids;
+      allow create: if signedIn() && isValidId(todoListId) && rootCreateAllowed(incoming(), false) &&
+                       incoming().keys().hasOnly(['ownerUid', 'memberUids', 'sortOrder', 'encPayload', 'encIv', 'encVersion', 'vaultWrappedPayload', 'vaultWrappedIv', 'createdAt', 'updatedAt']);
+      allow update: if rootUpdateAllowed(todoListId, incoming(), false) &&
+                       incoming().keys().hasOnly(['ownerUid', 'memberUids', 'sortOrder', 'encPayload', 'encIv', 'encVersion', 'vaultWrappedPayload', 'vaultWrappedIv', 'createdAt', 'updatedAt']);
+      allow delete: if isValidId(todoListId) && rootDeleteAllowed();
+
+      match /tasks/{taskId} {
+        allow get: if signedIn() && isValidId(todoListId) && isValidId(taskId) && uid() in get(/databases/$(database)/documents/todoLists/$(todoListId)).data.memberUids;
+        allow list: if signedIn() && isValidId(todoListId) && uid() in get(/databases/$(database)/documents/todoLists/$(todoListId)).data.memberUids;
+        allow create: if signedIn() &&
+                         isValidId(todoListId) &&
+                         isValidId(taskId) &&
+                         uid() in get(/databases/$(database)/documents/todoLists/$(todoListId)).data.memberUids &&
+                         incoming().listId == todoListId &&
+                         isEncryptedContent(incoming(), 120000) &&
+                         incoming().keys().hasAll(['listId', 'encPayload', 'encIv', 'encVersion', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['listId', 'encPayload', 'encIv', 'encVersion', 'createdAt', 'updatedAt']) &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time;
+        allow update: if signedIn() &&
+                         isValidId(todoListId) &&
+                         isValidId(taskId) &&
+                         uid() in get(/databases/$(database)/documents/todoLists/$(todoListId)).data.memberUids &&
+                         incoming().listId == existing().listId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         isEncryptedContent(incoming(), 120000) &&
+                         incoming().keys().hasOnly(['listId', 'encPayload', 'encIv', 'encVersion', 'createdAt', 'updatedAt']) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['encPayload', 'encIv', 'encVersion', 'updatedAt']);
+        allow delete: if signedIn() && isValidId(todoListId) && isValidId(taskId) && uid() in get(/databases/$(database)/documents/todoLists/$(todoListId)).data.memberUids;
+      }
+
+      match /keys/{keyId} {
+        allow get: if signedIn() && isValidId(todoListId) && isValidId(keyId) &&
+                      exists(/databases/$(database)/documents/todoLists/$(todoListId)) &&
+                      uid() in get(/databases/$(database)/documents/todoLists/$(todoListId)).data.memberUids;
+        allow list: if signedIn() && isValidId(todoListId) &&
+                       exists(/databases/$(database)/documents/todoLists/$(todoListId)) &&
+                       uid() in get(/databases/$(database)/documents/todoLists/$(todoListId)).data.memberUids;
+        allow create, update: if signedIn() && isValidId(todoListId) && isValidId(keyId) &&
+                                 exists(/databases/$(database)/documents/todoLists/$(todoListId)) &&
+                                 uid() in get(/databases/$(database)/documents/todoLists/$(todoListId)).data.memberUids &&
+                                 keyPayloadAllowed(keyId) &&
+                                 incoming().userId in getAfter(/databases/$(database)/documents/todoLists/$(todoListId)).data.memberUids;
+        allow delete: if signedIn() && isValidId(todoListId) && isValidId(keyId) &&
+                         (
+                           (exists(/databases/$(database)/documents/todoLists/$(todoListId)) &&
+                            uid() in get(/databases/$(database)/documents/todoLists/$(todoListId)).data.memberUids) ||
+                           uid() == resource.data.userId
+                         );
+      }
+    }
+
+    // --- NOTES ---
+    match /notes/{noteId} {
+      allow get: if signedIn() && isValidId(noteId) && uid() in resource.data.memberUids;
+      allow list: if signedIn() && uid() in resource.data.memberUids;
+      allow create: if signedIn() && isValidId(noteId) && rootCreateAllowed(incoming(), true) &&
+                       incoming().keys().hasOnly(['ownerUid', 'memberUids', 'encPayload', 'encIv', 'encVersion', 'vaultWrappedPayload', 'vaultWrappedIv', 'createdAt', 'updatedAt']);
+      allow update: if rootUpdateAllowed(noteId, incoming(), true) &&
+                       incoming().keys().hasOnly(['ownerUid', 'memberUids', 'encPayload', 'encIv', 'encVersion', 'vaultWrappedPayload', 'vaultWrappedIv', 'createdAt', 'updatedAt']);
+      allow delete: if isValidId(noteId) && rootDeleteAllowed();
+
+      match /keys/{keyId} {
+        allow get: if signedIn() && isValidId(noteId) && isValidId(keyId) &&
+                      exists(/databases/$(database)/documents/notes/$(noteId)) &&
+                      uid() in get(/databases/$(database)/documents/notes/$(noteId)).data.memberUids;
+        allow list: if signedIn() && isValidId(noteId) &&
+                       exists(/databases/$(database)/documents/notes/$(noteId)) &&
+                       uid() in get(/databases/$(database)/documents/notes/$(noteId)).data.memberUids;
+        allow create, update: if signedIn() && isValidId(noteId) && isValidId(keyId) &&
+                                 exists(/databases/$(database)/documents/notes/$(noteId)) &&
+                                 uid() in get(/databases/$(database)/documents/notes/$(noteId)).data.memberUids &&
+                                 keyPayloadAllowed(keyId) &&
+                                 incoming().userId in getAfter(/databases/$(database)/documents/notes/$(noteId)).data.memberUids;
+        allow delete: if signedIn() && isValidId(noteId) && isValidId(keyId) &&
+                         (
+                           (exists(/databases/$(database)/documents/notes/$(noteId)) &&
+                            uid() in get(/databases/$(database)/documents/notes/$(noteId)).data.memberUids) ||
+                           uid() == resource.data.userId
+                         );
+      }
+
+      // Encrypted note attachments. Small files live inline in the attachment document;
+      // larger files are split into encrypted chunk documents (~450 KB raw each).
+      match /attachments/{attachmentId} {
+        // Note: list rules must not reference the per-document wildcard (attachmentId),
+        // otherwise Firestore rejects unfiltered collection queries as "not guaranteed".
+        allow get: if signedIn() && isValidId(noteId) && isValidId(attachmentId) &&
+                       exists(/databases/$(database)/documents/notes/$(noteId)) &&
+                       uid() in get(/databases/$(database)/documents/notes/$(noteId)).data.memberUids;
+        allow list: if signedIn() && isValidId(noteId) &&
+                        exists(/databases/$(database)/documents/notes/$(noteId)) &&
+                        uid() in get(/databases/$(database)/documents/notes/$(noteId)).data.memberUids;
+        allow create: if signedIn() && isValidId(noteId) && isValidId(attachmentId) &&
+                         exists(/databases/$(database)/documents/notes/$(noteId)) &&
+                         uid() in get(/databases/$(database)/documents/notes/$(noteId)).data.memberUids &&
+                         incoming().ownerUid == get(/databases/$(database)/documents/notes/$(noteId)).data.ownerUid &&
+                         incoming().keys().hasAll(['noteId', 'ownerUid', 'encPayload', 'encIv', 'encVersion', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['noteId', 'ownerUid', 'encPayload', 'encIv', 'encVersion', 'createdAt', 'updatedAt']) &&
+                         incoming().noteId == noteId &&
+                         isEncryptedContent(incoming(), 900000) &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time;
+        allow delete: if signedIn() && isValidId(noteId) && isValidId(attachmentId) &&
+                         (
+                           (exists(/databases/$(database)/documents/notes/$(noteId)) &&
+                            uid() in get(/databases/$(database)/documents/notes/$(noteId)).data.memberUids) ||
+                           ('ownerUid' in resource.data && resource.data.ownerUid == uid())
+                         );
+
+        match /chunks/{chunkId} {
+          allow get: if signedIn() && isValidId(noteId) && isValidId(attachmentId) && isValidId(chunkId) &&
+                         exists(/databases/$(database)/documents/notes/$(noteId)) &&
+                         uid() in get(/databases/$(database)/documents/notes/$(noteId)).data.memberUids;
+          allow list: if signedIn() && isValidId(noteId) && isValidId(attachmentId) &&
+                          exists(/databases/$(database)/documents/notes/$(noteId)) &&
+                          uid() in get(/databases/$(database)/documents/notes/$(noteId)).data.memberUids;
+          allow create: if signedIn() && isValidId(noteId) && isValidId(attachmentId) && isValidId(chunkId) &&
+                           exists(/databases/$(database)/documents/notes/$(noteId)) &&
+                           uid() in get(/databases/$(database)/documents/notes/$(noteId)).data.memberUids &&
+                           incoming().ownerUid == get(/databases/$(database)/documents/notes/$(noteId)).data.ownerUid &&
+                           incoming().keys().hasAll(['attachmentId', 'chunkIndex', 'ownerUid', 'encPayload', 'encIv', 'encVersion', 'createdAt', 'updatedAt']) &&
+                           incoming().keys().hasOnly(['attachmentId', 'chunkIndex', 'ownerUid', 'encPayload', 'encIv', 'encVersion', 'createdAt', 'updatedAt']) &&
+                           incoming().attachmentId == attachmentId &&
+                           incoming().chunkIndex is int && incoming().chunkIndex >= 0 && incoming().chunkIndex <= 64 &&
+                           isEncryptedContent(incoming(), 900000) &&
+                           incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                           incoming().updatedAt is timestamp && incoming().updatedAt <= request.time;
+          allow delete: if signedIn() && isValidId(noteId) && isValidId(attachmentId) && isValidId(chunkId) &&
+                           (
+                             (exists(/databases/$(database)/documents/notes/$(noteId)) &&
+                              uid() in get(/databases/$(database)/documents/notes/$(noteId)).data.memberUids) ||
+                             ('ownerUid' in resource.data && resource.data.ownerUid == uid())
+                           );
+        }
+      }
+    }
+  }
+}
