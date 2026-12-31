@@ -1487,7 +1487,7 @@ private fun ListItemRow(
 }
 
 @Composable
-private fun ItemNameSheet(
+internal fun ItemNameSheet(
     title: String,
     initialName: String,
     label: String,

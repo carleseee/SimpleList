@@ -2026,7 +2026,7 @@ private fun MetaChip(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun TaskEditorSheet(
+internal fun TaskEditorSheet(
     initial: TodoTask?,
     defaultReminderHour: Int,
     defaultReminderMinute: Int,

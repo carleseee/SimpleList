@@ -12,10 +12,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -41,22 +41,27 @@ class QuickSheetHostState {
     internal var entry by mutableStateOf<QuickSheetEntry?>(null)
         private set
 
-    internal fun show(entry: QuickSheetEntry) {
-        this.entry = entry
+    fun show(
+        id: Any,
+        heightFraction: Float? = null,
+        onDismissRequest: () -> Unit,
+        content: @Composable ColumnScope.() -> Unit
+    ) {
+        entry = QuickSheetEntry(id, heightFraction, onDismissRequest, content)
     }
 
-    internal fun dismiss(id: Any) {
+    fun dismiss(id: Any) {
         if (entry?.id == id) entry = null
     }
 }
 
 val LocalQuickSheetHost = staticCompositionLocalOf<QuickSheetHostState?> { null }
+private val LocalInsideQuickSheet = staticCompositionLocalOf<ColumnScope?> { null }
 
 /**
  * Lightweight bottom sheet rendered inside the activity window (no extra dialog window,
  * no slide animation): tapping the FAB opens the form and the keyboard smoothly.
  */
-@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun QuickSheetHost(state: QuickSheetHostState) {
     val entry = state.entry ?: return
@@ -95,8 +100,10 @@ fun QuickSheetHost(state: QuickSheetHostState) {
                     )
                     .navigationBarsPadding()
             ) {
-                BottomSheetDefaults.DragHandle()
-                content()
+                val scope = this
+                CompositionLocalProvider(LocalInsideQuickSheet provides scope) {
+                    content()
+                }
             }
         }
     }
@@ -109,18 +116,21 @@ fun QuickSheet(
     heightFraction: Float? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
+    val parentScope = LocalInsideQuickSheet.current
+    if (parentScope != null) {
+        with(parentScope) { content() }
+        return
+    }
     val host = LocalQuickSheetHost.current ?: return
     val id = remember { Any() }
     val currentOnDismiss by rememberUpdatedState(onDismissRequest)
     val currentContent by rememberUpdatedState(content)
     DisposableEffect(host, id) {
         host.show(
-            QuickSheetEntry(
-                id = id,
-                heightFraction = heightFraction,
-                onDismissRequest = { currentOnDismiss() },
-                content = { currentContent() }
-            )
+            id = id,
+            heightFraction = heightFraction,
+            onDismissRequest = { currentOnDismiss() },
+            content = { currentContent() }
         )
         onDispose { host.dismiss(id) }
     }

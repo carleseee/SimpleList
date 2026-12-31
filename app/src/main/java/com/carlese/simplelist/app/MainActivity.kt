@@ -25,6 +25,8 @@ import com.carlese.simplelist.app.ui.components.QuickSheetHost
 import com.carlese.simplelist.app.ui.components.QuickSheetHostState
 import com.carlese.simplelist.app.ui.screens.ContextAction
 import com.carlese.simplelist.app.ui.screens.ContextActionsSheet
+import com.carlese.simplelist.app.ui.screens.ItemNameSheet
+import com.carlese.simplelist.app.ui.screens.TaskEditorSheet
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -722,8 +724,54 @@ fun MainShell(
             },
             onAdd = {
                 when (visibleSection) {
-                    AppSection.LISTS -> listsAddRequest += 1
-                    AppSection.TODOS -> todosAddRequest += 1
+                    AppSection.LISTS -> {
+                        if (listsState.activeList != null) {
+                            val sheetId = Any()
+                            quickSheetHost.show(
+                                id = sheetId,
+                                onDismissRequest = { quickSheetHost.dismiss(sheetId) }
+                            ) {
+                                ItemNameSheet(
+                                    title = stringResource(R.string.lists_new_item),
+                                    initialName = "",
+                                    label = stringResource(R.string.lists_item_name),
+                                    placeholder = stringResource(R.string.lists_example_item),
+                                    autoFocus = true,
+                                    onDismiss = { quickSheetHost.dismiss(sheetId) },
+                                    onConfirm = { name ->
+                                        viewModel.addListItem(name)
+                                        quickSheetHost.dismiss(sheetId)
+                                    }
+                                )
+                            }
+                        } else {
+                            listsAddRequest += 1
+                        }
+                    }
+                    AppSection.TODOS -> {
+                        if (todosState.activeTodoList != null) {
+                            val sheetId = Any()
+                            quickSheetHost.show(
+                                id = sheetId,
+                                heightFraction = 0.92f,
+                                onDismissRequest = { quickSheetHost.dismiss(sheetId) }
+                            ) {
+                                TaskEditorSheet(
+                                    initial = null,
+                                    autoFocusTitle = true,
+                                    defaultReminderHour = appearance.todoReminderHour,
+                                    defaultReminderMinute = appearance.todoReminderMinute,
+                                    onDismiss = { quickSheetHost.dismiss(sheetId) },
+                                    onConfirm = { draft ->
+                                        viewModel.addTask(draft)
+                                        quickSheetHost.dismiss(sheetId)
+                                    }
+                                )
+                            }
+                        } else {
+                            todosAddRequest += 1
+                        }
+                    }
                     AppSection.NOTES -> plusMenuSection = visibleSection
                 }
             },
