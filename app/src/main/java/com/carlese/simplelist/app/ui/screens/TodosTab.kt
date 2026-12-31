@@ -2038,7 +2038,6 @@ private fun TaskEditorSheet(
     val keyboard = LocalSoftwareKeyboardController.current
     LaunchedEffect(autoFocusTitle) {
         if (autoFocusTitle) {
-            delay(180)
             titleFocusRequester.requestFocus()
             keyboard?.show()
         }
@@ -2416,7 +2415,6 @@ private fun TodoListNameSheet(
     val keyboard = LocalSoftwareKeyboardController.current
     LaunchedEffect(autoFocus) {
         if (autoFocus) {
-            delay(180)
             focusRequester.requestFocus()
             keyboard?.show()
         }
