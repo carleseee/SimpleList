@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.1.0
+
+### Lists and To-Do
+- FAB now adds an item or task directly and focuses the input with the keyboard ready.
+- List and to-do actions moved into the header pencil menu: new list, edit active list, manage lists (and equivalents for To-Do).
+- Removed the duplicate "Select" button from the Lists and To-Do headers.
+
+### Quick-add sheets
+- Quick-add panels are rendered inside the activity window: no separate dialog, no slide animation, no keyboard layout jump or status-bar clipping.
+- Fixed the header inset and kept the panel scrollable between the status bar and the keyboard.
+
+### Sync and keys
+- Available object keys are propagated automatically to every published device of every member, so newly installed or restored devices unlock existing data as soon as another member device is online.
+
 ## 1.0.0
 
 First public release of **Simple List**.

@@ -76,7 +76,7 @@
 
 Debug output: `app/build/outputs/apk/debug/app-debug.apk`.
 
-Release output: `app/release/SimpleList-1.0.0.apk` (R8 minified and resource-shrunk). Release signing is read from environment variables: `KEYSTORE_PATH`, `STORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`.
+Release output: `app/release/SimpleList-1.1.0.apk` (R8 minified and resource-shrunk). Release signing is read from environment variables: `KEYSTORE_PATH`, `STORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`.
 
 The in-app updater repository defaults to `carleseee/SimpleList` and can be overridden at build time:
 

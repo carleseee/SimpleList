@@ -64,8 +64,8 @@ android {
         applicationId = "com.carlese.simplelist.app"
         minSdk = 24
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.1.0"
         val updateRepo = providers.gradleProperty("simpleListUpdateRepo").orElse("carleseee/SimpleList").get()
         buildConfigField("String", "UPDATE_REPO", "\"${updateRepo.replace("\"", "")}\"")
     }
@@ -124,7 +124,7 @@ tasks.register<Copy>("exportRelease") {
         exclude("*-unsigned.apk")
     }
     into(layout.projectDirectory.dir("release"))
-    rename { "SimpleList-1.0.0.apk" }
+    rename { "SimpleList-1.1.0.apk" }
 }
 
 tasks.matching { it.name == "assembleRelease" }.configureEach {
