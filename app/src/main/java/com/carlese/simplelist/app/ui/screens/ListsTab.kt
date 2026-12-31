@@ -76,6 +76,9 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.zIndex
 import androidx.compose.ui.graphics.Color
@@ -1072,6 +1075,7 @@ fun ListsTab(
             initialName = "",
             label = stringResource(R.string.lists_item_name),
             placeholder = stringResource(R.string.lists_example_item),
+            autoFocus = true,
             onDismiss = { showAddSheet = false },
             onConfirm = {
                 onAddItem(it)
@@ -1319,6 +1323,7 @@ fun ListsTab(
             initialColor = nameSheetList?.colorKey.orEmpty(),
             initialIcon = nameSheetList?.iconKey.orEmpty(),
             label = stringResource(R.string.lists_name),
+            autoFocus = nameSheetList == null,
             onDismiss = { showNameSheet = false },
             onDelete = if (nameSheetList != null) {
                 {
@@ -1487,10 +1492,20 @@ private fun ItemNameSheet(
     label: String,
     placeholder: String,
     onDismiss: () -> Unit,
-    onConfirm: (String) -> Unit
+    onConfirm: (String) -> Unit,
+    autoFocus: Boolean = false
 ) {
     var name by remember(initialName) { mutableStateOf(initialName) }
     val trimmed = name.trim()
+    val focusRequester = remember { FocusRequester() }
+    val keyboard = LocalSoftwareKeyboardController.current
+    LaunchedEffect(autoFocus) {
+        if (autoFocus) {
+            delay(180)
+            focusRequester.requestFocus()
+            keyboard?.show()
+        }
+    }
     FormPopup(onDismissRequest = onDismiss) {
         Column(
             modifier = Modifier
@@ -1512,7 +1527,9 @@ private fun ItemNameSheet(
                     if (trimmed.isNotEmpty()) onConfirm(trimmed)
                 }),
                 shape = RoundedCornerShape(14.dp),
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .focusRequester(focusRequester)
             )
             Spacer(modifier = Modifier.height(16.dp))
             Row(
@@ -1549,11 +1566,21 @@ private fun ListNameSheet(
     label: String,
     onDismiss: () -> Unit,
     onDelete: (() -> Unit)? = null,
-    onConfirm: (String, String, String) -> Unit
+    onConfirm: (String, String, String) -> Unit,
+    autoFocus: Boolean = false
 ) {
     var name by remember(initialName) { mutableStateOf(initialName) }
     var colorKey by remember(initialColor) { mutableStateOf(initialColor) }
     var iconKey by remember(initialIcon) { mutableStateOf(initialIcon) }
+    val focusRequester = remember { FocusRequester() }
+    val keyboard = LocalSoftwareKeyboardController.current
+    LaunchedEffect(autoFocus) {
+        if (autoFocus) {
+            delay(180)
+            focusRequester.requestFocus()
+            keyboard?.show()
+        }
+    }
     FormPopup(onDismissRequest = onDismiss) {
         Column(
             modifier = Modifier
@@ -1572,7 +1599,9 @@ private fun ListNameSheet(
                 singleLine = true,
                 keyboardOptions = SentenceCaseKeyboardOptions,
                 shape = RoundedCornerShape(14.dp),
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .focusRequester(focusRequester)
             )
             Spacer(modifier = Modifier.height(14.dp))
             Text(

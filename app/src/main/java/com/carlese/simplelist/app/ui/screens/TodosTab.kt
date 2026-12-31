@@ -98,6 +98,9 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.zIndex
 import androidx.compose.ui.graphics.Color
@@ -1174,6 +1177,7 @@ fun TodosTab(
     if (showTaskSheet && activeList != null) {
         TaskEditorSheet(
             initial = null,
+            autoFocusTitle = true,
             defaultReminderHour = defaultReminderHour,
             defaultReminderMinute = defaultReminderMinute,
             onDismiss = { showTaskSheet = false },
@@ -1451,6 +1455,7 @@ fun TodosTab(
             initialColor = nameSheetList?.colorKey.orEmpty(),
             initialIcon = nameSheetList?.iconKey.orEmpty(),
             label = stringResource(R.string.todos_name),
+            autoFocus = nameSheetList == null,
             onDismiss = { showNameSheet = false },
             onDelete = if (nameSheetList != null) {
                 {
@@ -2025,9 +2030,19 @@ private fun TaskEditorSheet(
     defaultReminderHour: Int,
     defaultReminderMinute: Int,
     onDismiss: () -> Unit,
-    onConfirm: (TodoTask) -> Unit
+    onConfirm: (TodoTask) -> Unit,
+    autoFocusTitle: Boolean = false
 ) {
     val context = LocalContext.current
+    val titleFocusRequester = remember { FocusRequester() }
+    val keyboard = LocalSoftwareKeyboardController.current
+    LaunchedEffect(autoFocusTitle) {
+        if (autoFocusTitle) {
+            delay(180)
+            titleFocusRequester.requestFocus()
+            keyboard?.show()
+        }
+    }
     var title by remember(initial?.id) { mutableStateOf(initial?.title.orEmpty()) }
     var notes by remember(initial?.id) { mutableStateOf(initial?.notes.orEmpty()) }
     var selectedDay by remember(initial?.id) {
@@ -2097,7 +2112,9 @@ private fun TaskEditorSheet(
                 singleLine = true,
                 keyboardOptions = SentenceCaseKeyboardOptions,
                 shape = RoundedCornerShape(14.dp),
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .focusRequester(titleFocusRequester)
             )
             Spacer(modifier = Modifier.height(12.dp))
             OutlinedTextField(
@@ -2389,11 +2406,21 @@ private fun TodoListNameSheet(
     label: String,
     onDismiss: () -> Unit,
     onDelete: (() -> Unit)? = null,
-    onConfirm: (String, String, String) -> Unit
+    onConfirm: (String, String, String) -> Unit,
+    autoFocus: Boolean = false
 ) {
     var name by remember(initialName) { mutableStateOf(initialName) }
     var colorKey by remember(initialColor) { mutableStateOf(initialColor) }
     var iconKey by remember(initialIcon) { mutableStateOf(initialIcon) }
+    val focusRequester = remember { FocusRequester() }
+    val keyboard = LocalSoftwareKeyboardController.current
+    LaunchedEffect(autoFocus) {
+        if (autoFocus) {
+            delay(180)
+            focusRequester.requestFocus()
+            keyboard?.show()
+        }
+    }
     FormPopup(onDismissRequest = onDismiss) {
         Column(
             modifier = Modifier
@@ -2412,7 +2439,9 @@ private fun TodoListNameSheet(
                 singleLine = true,
                 keyboardOptions = SentenceCaseKeyboardOptions,
                 shape = RoundedCornerShape(14.dp),
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .focusRequester(focusRequester)
             )
             Spacer(modifier = Modifier.height(14.dp))
             Text(
