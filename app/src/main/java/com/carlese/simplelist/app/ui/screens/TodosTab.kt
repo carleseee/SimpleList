@@ -134,6 +134,7 @@ import com.carlese.simplelist.app.ui.components.FormPopup
 import com.carlese.simplelist.app.ui.components.ListIconPicker
 import com.carlese.simplelist.app.ui.components.ListIcons
 import com.carlese.simplelist.app.ui.components.SelectionBar
+import com.carlese.simplelist.app.ui.components.QuickSheet
 import com.carlese.simplelist.app.ui.components.SentenceCaseKeyboardOptions
 import com.carlese.simplelist.app.ui.components.ShareOptionsSheet
 import com.carlese.simplelist.app.ui.components.MemberAvatarStack
@@ -2036,12 +2037,6 @@ private fun TaskEditorSheet(
     val context = LocalContext.current
     val titleFocusRequester = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
-    LaunchedEffect(autoFocusTitle) {
-        if (autoFocusTitle) {
-            titleFocusRequester.requestFocus()
-            keyboard?.show()
-        }
-    }
     var title by remember(initial?.id) { mutableStateOf(initial?.title.orEmpty()) }
     var notes by remember(initial?.id) { mutableStateOf(initial?.notes.orEmpty()) }
     var selectedDay by remember(initial?.id) {
@@ -2080,7 +2075,13 @@ private fun TaskEditorSheet(
         newStepText = ""
     }
 
-    FormPopup(onDismissRequest = onDismiss, heightFraction = 0.92f, instant = true) {
+    QuickSheet(onDismissRequest = onDismiss, heightFraction = 0.92f) {
+        LaunchedEffect(autoFocusTitle) {
+            if (autoFocusTitle) {
+                titleFocusRequester.requestFocus()
+                keyboard?.show()
+            }
+        }
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -2413,13 +2414,13 @@ private fun TodoListNameSheet(
     var iconKey by remember(initialIcon) { mutableStateOf(initialIcon) }
     val focusRequester = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
-    LaunchedEffect(autoFocus) {
-        if (autoFocus) {
-            focusRequester.requestFocus()
-            keyboard?.show()
+    QuickSheet(onDismissRequest = onDismiss) {
+        LaunchedEffect(autoFocus) {
+            if (autoFocus) {
+                focusRequester.requestFocus()
+                keyboard?.show()
+            }
         }
-    }
-    FormPopup(onDismissRequest = onDismiss, instant = true) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()

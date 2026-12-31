@@ -106,6 +106,7 @@ import com.carlese.simplelist.app.ui.components.DispensaFilterChip
 import com.carlese.simplelist.app.ui.components.ErrorStateCard
 import com.carlese.simplelist.app.ui.components.FormPopup
 import com.carlese.simplelist.app.ui.components.ListIconPicker
+import com.carlese.simplelist.app.ui.components.QuickSheet
 import com.carlese.simplelist.app.ui.components.ListIcons
 import com.carlese.simplelist.app.ui.components.SelectionBar
 import com.carlese.simplelist.app.ui.components.SentenceCaseKeyboardOptions
@@ -1499,13 +1500,13 @@ private fun ItemNameSheet(
     val trimmed = name.trim()
     val focusRequester = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
-    LaunchedEffect(autoFocus) {
-        if (autoFocus) {
-            focusRequester.requestFocus()
-            keyboard?.show()
+    QuickSheet(onDismissRequest = onDismiss) {
+        LaunchedEffect(autoFocus) {
+            if (autoFocus) {
+                focusRequester.requestFocus()
+                keyboard?.show()
+            }
         }
-    }
-    FormPopup(onDismissRequest = onDismiss, instant = true) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -1573,13 +1574,13 @@ private fun ListNameSheet(
     var iconKey by remember(initialIcon) { mutableStateOf(initialIcon) }
     val focusRequester = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
-    LaunchedEffect(autoFocus) {
-        if (autoFocus) {
-            focusRequester.requestFocus()
-            keyboard?.show()
+    QuickSheet(onDismissRequest = onDismiss) {
+        LaunchedEffect(autoFocus) {
+            if (autoFocus) {
+                focusRequester.requestFocus()
+                keyboard?.show()
+            }
         }
-    }
-    FormPopup(onDismissRequest = onDismiss, instant = true) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()

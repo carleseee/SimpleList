@@ -20,6 +20,9 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import com.carlese.simplelist.app.ui.components.BottomDock
 import com.carlese.simplelist.app.ui.components.HeaderProfile
 import com.carlese.simplelist.app.ui.components.LocalHeaderProfile
+import com.carlese.simplelist.app.ui.components.LocalQuickSheetHost
+import com.carlese.simplelist.app.ui.components.QuickSheetHost
+import com.carlese.simplelist.app.ui.components.QuickSheetHostState
 import com.carlese.simplelist.app.ui.screens.ContextAction
 import com.carlese.simplelist.app.ui.screens.ContextActionsSheet
 import androidx.compose.foundation.layout.Box
@@ -408,6 +411,7 @@ fun MainShell(
         }
     }
     val snackbarHostState = remember { SnackbarHostState() }
+    val quickSheetHost = remember { QuickSheetHostState() }
     var listsAddRequest by remember { mutableIntStateOf(0) }
     var listsManagerRequest by remember { mutableIntStateOf(0) }
     var todosAddRequest by remember { mutableIntStateOf(0) }
@@ -575,7 +579,8 @@ fun MainShell(
                 displayName = userDisplayName,
                 photoUrl = userPhotoUrl,
                 onAccountClick = { showSettings = true }
-            )
+            ),
+            LocalQuickSheetHost provides quickSheetHost
         ) {
             Scaffold(
                 modifier = Modifier.fillMaxSize(),
@@ -727,6 +732,7 @@ fun MainShell(
                 .navigationBarsPadding()
                 .padding(start = 16.dp, end = 14.dp, bottom = 30.dp)
         )
+        QuickSheetHost(quickSheetHost)
     }
 
     if (plusMenuSection != null) {
