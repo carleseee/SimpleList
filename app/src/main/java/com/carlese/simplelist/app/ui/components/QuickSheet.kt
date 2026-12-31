@@ -2,7 +2,9 @@ package com.carlese.simplelist.app.ui.components
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -12,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -68,12 +71,7 @@ fun QuickSheetHost(state: QuickSheetHostState) {
     val entry = state.entry ?: return
     val content = entry.content
     BackHandler(onBack = entry.onDismissRequest)
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .imePadding(),
-        contentAlignment = Alignment.BottomCenter
-    ) {
+    Box(modifier = Modifier.fillMaxSize()) {
         Box(
             modifier = Modifier
                 .matchParentSize()
@@ -82,29 +80,43 @@ fun QuickSheetHost(state: QuickSheetHostState) {
                     detectTapGestures(onTap = { entry.onDismissRequest() })
                 }
         )
-        Surface(
-            shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-            color = MaterialTheme.colorScheme.surface,
-            contentColor = MaterialTheme.colorScheme.onSurface,
-            tonalElevation = 0.dp,
-            modifier = Modifier.fillMaxWidth()
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .imePadding()
+                .statusBarsPadding(),
+            contentAlignment = Alignment.BottomCenter
         ) {
-            Column(
+            Surface(
+                shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+                color = MaterialTheme.colorScheme.surface,
+                contentColor = MaterialTheme.colorScheme.onSurface,
+                tonalElevation = 0.dp,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .then(
-                        if (entry.heightFraction != null) {
-                            Modifier.fillMaxHeight(entry.heightFraction)
-                        } else {
-                            Modifier
-                        }
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                        onClick = {}
                     )
-                    .navigationBarsPadding()
-                    .padding(top = 20.dp)
             ) {
-                val scope = this
-                CompositionLocalProvider(LocalInsideQuickSheet provides scope) {
-                    content()
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .then(
+                            if (entry.heightFraction != null) {
+                                Modifier.fillMaxHeight(entry.heightFraction)
+                            } else {
+                                Modifier
+                            }
+                        )
+                        .navigationBarsPadding()
+                        .padding(top = 20.dp)
+                ) {
+                    val scope = this
+                    CompositionLocalProvider(LocalInsideQuickSheet provides scope) {
+                        content()
+                    }
                 }
             }
         }
