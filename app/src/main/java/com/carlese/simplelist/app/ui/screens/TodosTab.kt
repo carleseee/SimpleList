@@ -2080,7 +2080,7 @@ private fun TaskEditorSheet(
         newStepText = ""
     }
 
-    FormPopup(onDismissRequest = onDismiss, heightFraction = 0.92f) {
+    FormPopup(onDismissRequest = onDismiss, heightFraction = 0.92f, instant = true) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -2419,7 +2419,7 @@ private fun TodoListNameSheet(
             keyboard?.show()
         }
     }
-    FormPopup(onDismissRequest = onDismiss) {
+    FormPopup(onDismissRequest = onDismiss, instant = true) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()

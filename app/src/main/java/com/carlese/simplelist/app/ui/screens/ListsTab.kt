@@ -1505,7 +1505,7 @@ private fun ItemNameSheet(
             keyboard?.show()
         }
     }
-    FormPopup(onDismissRequest = onDismiss) {
+    FormPopup(onDismissRequest = onDismiss, instant = true) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -1579,7 +1579,7 @@ private fun ListNameSheet(
             keyboard?.show()
         }
     }
-    FormPopup(onDismissRequest = onDismiss) {
+    FormPopup(onDismissRequest = onDismiss, instant = true) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
