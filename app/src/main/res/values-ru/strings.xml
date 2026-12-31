@@ -13,7 +13,6 @@
     <string name="list_default_name">Мой список</string>
     <string name="todo_default_list">Мои задачи</string>
     <string name="lists_actions">Действия со списком</string>
-    <string name="lists_add_item">Добавить элемент</string>
     <string name="lists_bulk_delete_message">Из списка будут удалены элементы: %1$d.</string>
     <string name="lists_bulk_delete_title">Удалить выбранные элементы?</string>
     <string name="lists_completed">Выполнено</string>
@@ -53,7 +52,6 @@
     <string name="todos_actions">Действия со списком</string>
     <string name="todos_actions_task">Действия с задачей</string>
     <string name="todos_active_section">К выполнению</string>
-    <string name="todos_add_task">Добавить задачу</string>
     <string name="todos_bulk_delete_title">Удалить выбранные задачи?</string>
     <string name="todos_bulk_delete_message">Будут удалены задачи: %1$d.</string>
     <string name="todos_clear_date">Убрать дату</string>
@@ -329,4 +327,6 @@
     <string name="msg_invite_invalid">Приглашение недействительно или больше недоступно.</string>
     <string name="share_error_owner_only">Только владелец может удалять участников.</string>
     <string name="msg_participant_removed">Участник удалён.</string>
+    <string name="lists_edit_list">Редактировать список</string>
+    <string name="todos_edit_list">Редактировать список</string>
 </resources>

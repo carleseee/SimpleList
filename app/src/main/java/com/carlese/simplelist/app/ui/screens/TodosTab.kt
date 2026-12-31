@@ -195,8 +195,6 @@ fun TodosTab(
     onAddRequestConsumed: () -> Unit = {},
     listsRequestToken: Int = 0,
     onListsRequestConsumed: () -> Unit = {},
-    newListRequestToken: Int = 0,
-    onNewListRequestConsumed: () -> Unit = {},
     onTitleClick: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
@@ -231,10 +229,16 @@ fun TodosTab(
     var showSelectionShareOptions by remember { mutableStateOf(false) }
     var todoListActionsTarget by remember { mutableStateOf<TodoList?>(null) }
     var participantsList by remember { mutableStateOf<TodoList?>(null) }
+    var showListMenu by remember { mutableStateOf(false) }
 
     LaunchedEffect(addRequestToken) {
         if (addRequestToken > 0) {
-            if (state.activeTodoList != null) showTaskSheet = true
+            if (state.activeTodoList != null) {
+                showTaskSheet = true
+            } else {
+                nameSheetList = null
+                showNameSheet = true
+            }
             onAddRequestConsumed()
         }
     }
@@ -247,13 +251,6 @@ fun TodosTab(
                 selectedIds = emptySet()
             }
             onListsRequestConsumed()
-        }
-    }
-    LaunchedEffect(newListRequestToken) {
-        if (newListRequestToken > 0) {
-            nameSheetList = null
-            showNameSheet = true
-            onNewListRequestConsumed()
         }
     }
 
@@ -529,35 +526,13 @@ fun TodosTab(
                     icon = { TabHeaderIcon(ListIcons.iconFor(activeList?.iconKey, Icons.Rounded.TaskAlt)) },
                     trailing = {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            if (state.todoLists.isNotEmpty() && !selectionMode) {
-                                TextButton(
-                                    onClick = {
-                                        listSelectionMode = true
-                                        selectedListIds = emptySet()
-                                        selectionMode = false
-                                        selectedIds = emptySet()
-                                        draggingListId = null
-                                        dragPreviewOrder = null
-                                        pendingOrderIds = null
-                                    },
-                                    modifier = Modifier.testTag("todos_select_button")
-                                ) {
-                                    Text(stringResource(R.string.todos_select_mode))
-                                }
-                            }
                             IconButton(
-                                onClick = {
-                                    activeList?.let { list ->
-                                        nameSheetList = list
-                                        showNameSheet = true
-                                    }
-                                },
-                                enabled = activeList != null,
+                                onClick = { showListMenu = true },
                                 modifier = Modifier.testTag("todos_edit_button")
                             ) {
                                 Icon(
                                     imageVector = Icons.Rounded.Edit,
-                                    contentDescription = stringResource(R.string.action_edit)
+                                    contentDescription = stringResource(R.string.todos_actions)
                                 )
                             }
                             IconButton(
@@ -1423,6 +1398,45 @@ fun TodosTab(
                     Text(stringResource(R.string.action_cancel))
                 }
             }
+        )
+    }
+
+    if (showListMenu) {
+        ContextActionsSheet(
+            title = stringResource(R.string.nav_todos),
+            subtitle = activeList?.name.orEmpty(),
+            icon = Icons.Rounded.TaskAlt,
+            iconBadge = false,
+            actions = buildList {
+                add(
+                    ContextAction(Icons.Rounded.Add, stringResource(R.string.todos_new)) {
+                        nameSheetList = null
+                        showNameSheet = true
+                    }
+                )
+                if (activeList != null) {
+                    add(
+                        ContextAction(Icons.Rounded.Edit, stringResource(R.string.todos_edit_list)) {
+                            nameSheetList = activeList
+                            showNameSheet = true
+                        }
+                    )
+                }
+                if (state.todoLists.isNotEmpty()) {
+                    add(
+                        ContextAction(Icons.Rounded.TaskAlt, stringResource(R.string.todos_manage)) {
+                            listSelectionMode = true
+                            selectedListIds = emptySet()
+                            selectionMode = false
+                            selectedIds = emptySet()
+                            draggingListId = null
+                            dragPreviewOrder = null
+                            pendingOrderIds = null
+                        }
+                    )
+                }
+            },
+            onDismiss = { showListMenu = false }
         )
     }
 

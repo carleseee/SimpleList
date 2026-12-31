@@ -13,7 +13,6 @@
     <string name="list_default_name">Ma liste</string>
     <string name="todo_default_list">Mes tâches</string>
     <string name="lists_actions">Actions de la liste</string>
-    <string name="lists_add_item">Ajouter un élément</string>
     <string name="lists_bulk_delete_message">%1$d éléments seront retirés de la liste.</string>
     <string name="lists_bulk_delete_title">Supprimer les éléments sélectionnés ?</string>
     <string name="lists_completed">Terminés</string>
@@ -53,7 +52,6 @@
     <string name="todos_actions">Actions de la liste</string>
     <string name="todos_actions_task">Actions de la tâche</string>
     <string name="todos_active_section">À faire</string>
-    <string name="todos_add_task">Ajouter une tâche</string>
     <string name="todos_bulk_delete_title">Supprimer les tâches sélectionnées ?</string>
     <string name="todos_bulk_delete_message">%1$d tâches seront supprimées.</string>
     <string name="todos_clear_date">Retirer la date</string>
@@ -328,4 +326,6 @@
     <string name="msg_invite_invalid">Invitation invalide ou plus disponible.</string>
     <string name="share_error_owner_only">Seul le propriétaire peut retirer des participants.</string>
     <string name="msg_participant_removed">Participant retiré.</string>
+    <string name="lists_edit_list">Modifier la liste</string>
+    <string name="todos_edit_list">Modifier la liste</string>
 </resources>

@@ -409,10 +409,8 @@ fun MainShell(
     }
     val snackbarHostState = remember { SnackbarHostState() }
     var listsAddRequest by remember { mutableIntStateOf(0) }
-    var listsNewRequest by remember { mutableIntStateOf(0) }
     var listsManagerRequest by remember { mutableIntStateOf(0) }
     var todosAddRequest by remember { mutableIntStateOf(0) }
-    var todosNewRequest by remember { mutableIntStateOf(0) }
     var todosManagerRequest by remember { mutableIntStateOf(0) }
     var notesAddRequest by remember { mutableIntStateOf(0) }
     var notesManageRequest by remember { mutableIntStateOf(0) }
@@ -638,8 +636,6 @@ fun MainShell(
                                     onAddRequestConsumed = { listsAddRequest = 0 },
                                     listsRequestToken = listsManagerRequest,
                                     onListsRequestConsumed = { listsManagerRequest = 0 },
-                                    newListRequestToken = listsNewRequest,
-                                    onNewListRequestConsumed = { listsNewRequest = 0 },
                                     onTitleClick = { listsManagerRequest += 1 }
                                 )
 
@@ -677,8 +673,6 @@ fun MainShell(
                                     onAddRequestConsumed = { todosAddRequest = 0 },
                                     listsRequestToken = todosManagerRequest,
                                     onListsRequestConsumed = { todosManagerRequest = 0 },
-                                    newListRequestToken = todosNewRequest,
-                                    onNewListRequestConsumed = { todosNewRequest = 0 },
                                     onTitleClick = { todosManagerRequest += 1 }
                                 )
 
@@ -721,7 +715,13 @@ fun MainShell(
             onSelect = { section ->
                 scope.launch { pagerState.animateScrollToPage(section.ordinal) }
             },
-            onAdd = { plusMenuSection = visibleSection },
+            onAdd = {
+                when (visibleSection) {
+                    AppSection.LISTS -> listsAddRequest += 1
+                    AppSection.TODOS -> todosAddRequest += 1
+                    AppSection.NOTES -> plusMenuSection = visibleSection
+                }
+            },
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .navigationBarsPadding()
@@ -729,60 +729,21 @@ fun MainShell(
         )
     }
 
-    plusMenuSection?.let { section ->
-        val activeExists = when (section) {
-            AppSection.LISTS -> listsState.activeList != null
-            AppSection.TODOS -> todosState.activeTodoList != null
-            AppSection.NOTES -> false
-        }
-        val addLabel = if (section == AppSection.LISTS) R.string.lists_add_item else R.string.todos_add_task
-        val newLabel = when (section) {
-            AppSection.LISTS -> R.string.lists_new
-            AppSection.TODOS -> R.string.todos_new
-            AppSection.NOTES -> R.string.notes_new
-        }
-        val manageLabel = when (section) {
-            AppSection.LISTS -> R.string.lists_manage
-            AppSection.TODOS -> R.string.todos_manage
-            AppSection.NOTES -> R.string.notes_manage
-        }
-        val manageIcon = when (section) {
-            AppSection.LISTS, AppSection.TODOS -> Icons.AutoMirrored.Rounded.FormatListBulleted
-            AppSection.NOTES -> Icons.AutoMirrored.Rounded.StickyNote2
-        }
+    if (plusMenuSection != null) {
         ContextActionsSheet(
-            title = stringResource(section.labelRes),
+            title = stringResource(R.string.nav_notes),
             subtitle = "",
-            icon = when (section) {
-                AppSection.LISTS -> Icons.AutoMirrored.Rounded.FormatListBulleted
-                AppSection.TODOS -> Icons.Rounded.TaskAlt
-                AppSection.NOTES -> Icons.AutoMirrored.Rounded.StickyNote2
-            },
+            icon = Icons.AutoMirrored.Rounded.StickyNote2,
             iconBadge = false,
             actions = buildList {
-                if (activeExists) {
-                    add(
-                        ContextAction(Icons.Rounded.Add, stringResource(addLabel)) {
-                            if (section == AppSection.LISTS) listsAddRequest += 1 else todosAddRequest += 1
-                        }
-                    )
-                }
                 add(
-                    ContextAction(Icons.Rounded.Add, stringResource(newLabel)) {
-                        when (section) {
-                            AppSection.LISTS -> listsNewRequest += 1
-                            AppSection.TODOS -> todosNewRequest += 1
-                            AppSection.NOTES -> notesAddRequest += 1
-                        }
+                    ContextAction(Icons.Rounded.Add, stringResource(R.string.notes_new)) {
+                        notesAddRequest += 1
                     }
                 )
                 add(
-                    ContextAction(manageIcon, stringResource(manageLabel)) {
-                        when (section) {
-                            AppSection.LISTS -> listsManagerRequest += 1
-                            AppSection.TODOS -> todosManagerRequest += 1
-                            AppSection.NOTES -> notesManageRequest += 1
-                        }
+                    ContextAction(Icons.AutoMirrored.Rounded.StickyNote2, stringResource(R.string.notes_manage)) {
+                        notesManageRequest += 1
                     }
                 )
             },

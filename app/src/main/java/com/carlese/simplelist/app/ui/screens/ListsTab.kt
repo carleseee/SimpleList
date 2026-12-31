@@ -149,8 +149,6 @@ fun ListsTab(
     onAddRequestConsumed: () -> Unit = {},
     listsRequestToken: Int = 0,
     onListsRequestConsumed: () -> Unit = {},
-    newListRequestToken: Int = 0,
-    onNewListRequestConsumed: () -> Unit = {},
     onTitleClick: (() -> Unit)? = null
 ) {
     val activeListId = state.activeListId
@@ -173,10 +171,16 @@ fun ListsTab(
     var showSelectionShareOptions by remember { mutableStateOf(false) }
     var listActionsTarget by remember { mutableStateOf<SimpleList?>(null) }
     var participantsList by remember { mutableStateOf<SimpleList?>(null) }
+    var showListMenu by remember { mutableStateOf(false) }
 
     LaunchedEffect(addRequestToken) {
         if (addRequestToken > 0) {
-            if (state.activeList != null) showAddSheet = true
+            if (state.activeList != null) {
+                showAddSheet = true
+            } else {
+                nameSheetList = null
+                showNameSheet = true
+            }
             onAddRequestConsumed()
         }
     }
@@ -189,13 +193,6 @@ fun ListsTab(
                 selectedItemIds = emptySet()
             }
             onListsRequestConsumed()
-        }
-    }
-    LaunchedEffect(newListRequestToken) {
-        if (newListRequestToken > 0) {
-            nameSheetList = null
-            showNameSheet = true
-            onNewListRequestConsumed()
         }
     }
 
@@ -454,35 +451,13 @@ fun ListsTab(
                     },
                     trailing = {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            if (state.lists.isNotEmpty() && !selectionMode) {
-                                TextButton(
-                                    onClick = {
-                                        listSelectionMode = true
-                                        selectedListIds = emptySet()
-                                        selectionMode = false
-                                        selectedItemIds = emptySet()
-                                        draggingListId = null
-                                        dragPreviewOrder = null
-                                        pendingOrderIds = null
-                                    },
-                                    modifier = Modifier.testTag("lists_select_button")
-                                ) {
-                                    Text(stringResource(R.string.lists_select_mode))
-                                }
-                            }
                             IconButton(
-                                onClick = {
-                                    activeList?.let { list ->
-                                        nameSheetList = list
-                                        showNameSheet = true
-                                    }
-                                },
-                                enabled = activeList != null,
+                                onClick = { showListMenu = true },
                                 modifier = Modifier.testTag("lists_edit_button")
                             ) {
                                 Icon(
                                     imageVector = Icons.Rounded.Edit,
-                                    contentDescription = stringResource(R.string.action_edit)
+                                    contentDescription = stringResource(R.string.lists_actions)
                                 )
                             }
                             IconButton(
@@ -1288,6 +1263,48 @@ fun ListsTab(
                     Text(stringResource(R.string.action_cancel))
                 }
             }
+        )
+    }
+
+    if (showListMenu) {
+        ContextActionsSheet(
+            title = stringResource(R.string.nav_lists),
+            subtitle = activeList?.name.orEmpty(),
+            icon = Icons.AutoMirrored.Rounded.FormatListBulleted,
+            iconBadge = false,
+            actions = buildList {
+                add(
+                    ContextAction(Icons.Rounded.Add, stringResource(R.string.lists_new)) {
+                        nameSheetList = null
+                        showNameSheet = true
+                    }
+                )
+                if (activeList != null) {
+                    add(
+                        ContextAction(Icons.Rounded.Edit, stringResource(R.string.lists_edit_list)) {
+                            nameSheetList = activeList
+                            showNameSheet = true
+                        }
+                    )
+                }
+                if (state.lists.isNotEmpty()) {
+                    add(
+                        ContextAction(
+                            Icons.AutoMirrored.Rounded.FormatListBulleted,
+                            stringResource(R.string.lists_manage)
+                        ) {
+                            listSelectionMode = true
+                            selectedListIds = emptySet()
+                            selectionMode = false
+                            selectedItemIds = emptySet()
+                            draggingListId = null
+                            dragPreviewOrder = null
+                            pendingOrderIds = null
+                        }
+                    )
+                }
+            },
+            onDismiss = { showListMenu = false }
         )
     }
 

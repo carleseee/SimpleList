@@ -13,7 +13,6 @@
     <string name="list_default_name">我的清单</string>
     <string name="todo_default_list">我的任务</string>
     <string name="lists_actions">清单操作</string>
-    <string name="lists_add_item">添加项目</string>
     <string name="lists_bulk_delete_message">将从清单中移除 %1$d 个项目。</string>
     <string name="lists_bulk_delete_title">删除所选项目？</string>
     <string name="lists_completed">已完成</string>
@@ -53,7 +52,6 @@
     <string name="todos_actions">清单操作</string>
     <string name="todos_actions_task">任务操作</string>
     <string name="todos_active_section">待办</string>
-    <string name="todos_add_task">添加任务</string>
     <string name="todos_bulk_delete_title">删除所选任务？</string>
     <string name="todos_bulk_delete_message">将移除 %1$d 个任务。</string>
     <string name="todos_clear_date">清除日期</string>
@@ -326,4 +324,6 @@
     <string name="msg_invite_invalid">邀请无效或已不可用。</string>
     <string name="share_error_owner_only">只有所有者可以移除参与者。</string>
     <string name="msg_participant_removed">已移除参与者。</string>
+    <string name="lists_edit_list">编辑列表</string>
+    <string name="todos_edit_list">编辑列表</string>
 </resources>

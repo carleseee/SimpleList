@@ -13,7 +13,6 @@
     <string name="list_default_name">La mia lista</string>
     <string name="todo_default_list">Le mie attività</string>
     <string name="lists_actions">Azioni lista</string>
-    <string name="lists_add_item">Aggiungi elemento</string>
     <string name="lists_bulk_delete_message">Elementi da rimuovere dalla lista: %1$d.</string>
     <string name="lists_bulk_delete_title">Eliminare gli elementi selezionati?</string>
     <string name="lists_completed">Completati</string>
@@ -53,7 +52,6 @@
     <string name="todos_actions">Azioni elenco</string>
     <string name="todos_actions_task">Azioni attività</string>
     <string name="todos_active_section">Da fare</string>
-    <string name="todos_add_task">Aggiungi attività</string>
     <string name="todos_bulk_delete_title">Eliminare le attività selezionate?</string>
     <string name="todos_bulk_delete_message">Attività da rimuovere: %1$d.</string>
     <string name="todos_clear_date">Rimuovi data</string>
@@ -327,4 +325,6 @@
     <string name="msg_invite_invalid">Invito non valido o non più disponibile.</string>
     <string name="share_error_owner_only">Solo il proprietario può rimuovere i partecipanti.</string>
     <string name="msg_participant_removed">Partecipante rimosso.</string>
+    <string name="lists_edit_list">Modifica lista</string>
+    <string name="todos_edit_list">Modifica elenco</string>
 </resources>

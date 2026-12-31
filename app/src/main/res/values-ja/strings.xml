@@ -13,7 +13,6 @@
     <string name="list_default_name">マイリスト</string>
     <string name="todo_default_list">マイタスク</string>
     <string name="lists_actions">リストの操作</string>
-    <string name="lists_add_item">項目を追加</string>
     <string name="lists_bulk_delete_message">%1$d 件の項目をリストから削除します。</string>
     <string name="lists_bulk_delete_title">選択した項目を削除しますか？</string>
     <string name="lists_completed">完了</string>
@@ -53,7 +52,6 @@
     <string name="todos_actions">リストの操作</string>
     <string name="todos_actions_task">タスクの操作</string>
     <string name="todos_active_section">未完了</string>
-    <string name="todos_add_task">タスクを追加</string>
     <string name="todos_bulk_delete_title">選択したタスクを削除しますか？</string>
     <string name="todos_bulk_delete_message">%1$d 件のタスクを削除します。</string>
     <string name="todos_clear_date">日付を削除</string>
@@ -326,4 +324,6 @@
     <string name="msg_invite_invalid">招待が無効か、利用できなくなりました。</string>
     <string name="share_error_owner_only">参加者を削除できるのは所有者のみです。</string>
     <string name="msg_participant_removed">参加者を削除しました。</string>
+    <string name="lists_edit_list">リストを編集</string>
+    <string name="todos_edit_list">リストを編集</string>
 </resources>
